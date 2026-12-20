@@ -1,39 +1,77 @@
-[33mcommit 0d8aa22866ef94c157b2e8c1b05bc9bd7e6b8bee[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/member1-ui[m[33m, [m[1;31morigin/feature/member1-ui[m[33m)[m
-Author: Lê Xuân Thành <thanhthth123456@gmail.com>
-Date:   Sun Dec 20 21:16:51 2026 +0530
+# NetWiz — Học Mạng máy tính
 
-    delete
+NetWiz là ứng dụng web học tập về mạng máy tính. Người học có thể xem bài giảng, luyện quiz, làm bài tập và thực hành với mô hình topology cùng mô phỏng gói tin.
 
- netwiz/netwiz/PHASE_10_REPORT.md               |   16 [31m-[m
- netwiz/netwiz/PHASE_6_REPORT.md                |   65 [31m-[m
- netwiz/netwiz/PHASE_7_REPORT.md                |   25 [31m-[m
- netwiz/netwiz/PHASE_8_REPORT.md                |   46 [31m-[m
- netwiz/netwiz/PHASE_9_REPORT.md                |   30 [31m-[m
- netwiz/netwiz/README.md                        |  144 [31m-[m
- netwiz/netwiz/SIM3D_VISUAL_FIX.md              |   17 [31m-[m
- netwiz/netwiz/Start-NetWiz-Windows.bat         |   19 [31m-[m
- netwiz/netwiz/assets/images/README.txt         |    3 [31m-[m
- netwiz/netwiz/css/style.css                    |  975 [31m-------[m
- netwiz/netwiz/index.html                       |  130 [31m-[m
- netwiz/netwiz/js/attendance.js                 |  496 [31m----[m
- netwiz/netwiz/js/auth3d.js                     |   36 [31m-[m
- netwiz/netwiz/js/classwork.js                  |  776 [31m------[m
- netwiz/netwiz/js/exams-ui.js                   |  398 [31m---[m
- netwiz/netwiz/js/exams.js                      |  438 [31m---[m
- netwiz/netwiz/js/lab3d.js                      |  320 [31m---[m
- netwiz/netwiz/js/materials.js                  |  349 [31m---[m
- netwiz/netwiz/js/notify.js                     |  475 [31m----[m
- netwiz/netwiz/js/script.js                     | 3472 [31m------------------------[m
- netwiz/netwiz/js/sim3d.js                      |  150 [31m-[m
- netwiz/netwiz/js/ui6.js                        |   91 [31m-[m
- netwiz/netwiz/js/vendor/purify.min.js          |    3 [31m-[m
- netwiz/netwiz/js/vendor/qrcode.js              | 2297 [31m----------------[m
- netwiz/netwiz/js/vendor/three/CSS2DRenderer.js |  178 [31m--[m
- netwiz/netwiz/js/vendor/three/LICENSE          |   21 [31m-[m
- netwiz/netwiz/js/vendor/three/OrbitControls.js | 1101 [31m--------[m
- netwiz/netwiz/js/vendor/three/three.min.js     |    6 [31m-[m
- netwiz/netwiz/js/viz3d-core.js                 |  177 [31m--[m
- netwiz/netwiz/js/viz3d-devices.js              |  366 [31m---[m
- netwiz/netwiz/js/viz3d-learn.js                |  165 [31m--[m
- netwiz/netwiz/js/viz3d-topo.js                 |  104 [31m-[m
- 32 files changed, 12889 deletions(-)
+> Đây là bản demo chạy phía trình duyệt, không phải hệ thống production và không có backend.
+
+## Tính năng
+
+- **Sinh viên:** bài học, bài tập và quiz, flashcard, điểm danh, tài liệu, lịch học và theo dõi tiến độ.
+- **Giảng viên:** quản lý lớp, bài giảng, bài tập, câu hỏi, bài nộp, điểm danh, lịch và tài liệu.
+- **Quản trị viên:** quản lý người dùng/lớp và xem thống kê hệ thống.
+- **Thực hành mạng:** công cụ subnet, lab vẽ topology 2D/3D, mô hình thiết bị/topology 3D và mô phỏng luồng gói tin.
+- **Tài liệu:** tải tài liệu lên kho cục bộ của trình duyệt; PDF được mở bằng trình đọc tích hợp của trình duyệt.
+
+Các mô hình và gói tin 3D mang tính minh họa học tập. Lab không gửi ping ICMP thật và mô phỏng gói tin không capture lưu lượng mạng thật.
+
+## Chạy ứng dụng trên Windows
+
+Yêu cầu: trình duyệt hiện đại và Python 3. Không cần cài npm packages hoặc build project.
+
+**Cách nhanh:** mở [Start-NetWiz-Windows.bat](<netwiz/NetWiz-3D-Upgrade-FINAL (1)/netwiz/Start-NetWiz-Windows.bat>). Script khởi động máy chủ tĩnh tại cổng `8080` nếu tìm thấy `py` hoặc `python`.
+
+**Cách thủ công:** mở PowerShell tại thư mục repository, sau đó chạy:
+
+```powershell
+Set-Location 'netwiz\NetWiz-3D-Upgrade-FINAL (1)\netwiz'
+py -3 -m http.server 8080
+```
+
+Nếu lệnh `py` không có trên máy, thử:
+
+```powershell
+python -m http.server 8080
+```
+
+Mở [http://localhost:8080](http://localhost:8080). Dừng máy chủ bằng `Ctrl+C`. Có thể dùng VS Code Live Server thay thế. Nên dùng máy chủ tĩnh thay vì `file://` để việc lưu tệp và đọc PDF ổn định hơn.
+
+## Tài khoản demo
+
+Màn hình đăng nhập liệt kê các tài khoản demo theo vai trò và hướng dẫn đăng nhập. Có thể đăng ký tài khoản sinh viên mới ngay trên màn hình này.
+
+## Lưu trữ và bảo mật
+
+- Dữ liệu mock và phiên đăng nhập được lưu trong LocalStorage/SessionStorage của trình duyệt.
+- Nội dung tệp tài liệu được lưu trong IndexedDB của cùng profile trình duyệt; dữ liệu không tự đồng bộ giữa máy hoặc trình duyệt.
+- Phân quyền được kiểm tra ở phía giao diện. Không dùng mật khẩu hoặc dữ liệu cá nhân thật; không triển khai bản demo này như ứng dụng production.
+
+## Cấu trúc repository
+
+```text
+.
+├── docs/
+│   └── docs/
+│       └── member1-implementation.md
+└── netwiz/
+    └── NetWiz-3D-Upgrade-FINAL (1)/
+        └── netwiz/
+            ├── index.html
+            ├── css/style.css
+            ├── js/
+            │   ├── script.js
+            │   ├── classwork.js
+            │   ├── attendance.js
+            │   ├── exams.js
+            │   ├── materials.js
+            │   ├── notify.js
+            │   └── vendor/
+            └── Start-NetWiz-Windows.bat
+```
+
+Các module JavaScript được nạp từ `index.html`; giữ nguyên cấu trúc thư mục để các đường dẫn tài nguyên hoạt động.
+
+## Tài liệu
+
+- [Hướng dẫn và ghi chú phiên bản ứng dụng](<netwiz/NetWiz-3D-Upgrade-FINAL (1)/netwiz/README.md>)
+- [Báo cáo triển khai Member 1](docs/docs/member1-implementation.md)
+- Các báo cáo giai đoạn nằm trong thư mục ứng dụng `netwiz/NetWiz-3D-Upgrade-FINAL (1)/netwiz/`.
