@@ -59,11 +59,13 @@ function mtMeta(db,s,v,existing){
   if(title.length<3)fail('Tên tài liệu cần ít nhất 3 ký tự.');
   if(title.length>120)fail('Tên tài liệu tối đa 120 ký tự.');
   const description=String(v.description||'').trim();if(description.length>300)fail('Mô tả tối đa 300 ký tự.');
+  const category=String(v.category||'').trim();
+  if(category.length>40)fail('Phân loại tài liệu tối đa 40 ký tự.');
   const c=byId(db.classes,existing?existing.classId:v.classId);
   if(!c||c.teacherId!==s.id)fail('Bạn chỉ được thêm tài liệu cho lớp mình chủ nhiệm.');
   let lessonId='';
   if(v.lessonId){if(!byId(db.lessons,v.lessonId))fail('Bài giảng được chọn không tồn tại.');lessonId=v.lessonId}
-  return {title,description,classId:c.id,lessonId};
+  return {title,description,category:category||'Giáo trình',classId:c.id,lessonId};
 }
 function mtOwn(db,s,id){
   const m=byId(db.materials,id);if(!m)fail('Tài liệu không tồn tại hoặc đã bị xóa.');
@@ -98,7 +100,7 @@ MT.replaceFile=async function(id,file){
 MT.update=async function(id,v){
   const s=needRole('teacher');await mockApi.delay();
   const db=dbRead();const m=mtOwn(db,s,id);
-  const meta=mtMeta(db,s,v,m);Object.assign(m,{title:meta.title,description:meta.description,lessonId:meta.lessonId,updatedAt:Date.now()});
+  const meta=mtMeta(db,s,v,m);Object.assign(m,{title:meta.title,description:meta.description,category:meta.category,lessonId:meta.lessonId,updatedAt:Date.now()});
   mockApi._save(db);CW.log('Sửa tài liệu',m.title,m.classId);return m;
 };
 MT.remove=async function(id){
@@ -176,19 +178,20 @@ NT.feed=function(db,uid){
 };
 
 /* ---------------- Giao diện: giảng viên / admin ---------------- */
-let mtF={cls:'all',q:''};
+let mtF={cls:'all',q:'',category:'all'};
 const extBadge=e=>`<span class="badge badge-blue">${esc((MT_TYPES[e]||e).toString())}</span>`;
 VIEWS.tmaterials=async(_,s)=>{
   await mockApi.delay(120);
   const [mats,classes,lessons]=await Promise.all([mockApi.list('materials'),mockApi.list('classes'),mockApi.list('lessons')]);
   const mine=s.role==='admin'?classes:classes.filter(c=>c.teacherId===s.id);
   const q=normName(mtF.q);
-  const list=mats.filter(m=>(mtF.cls==='all'||m.classId===mtF.cls)&&(!q||normName(m.title+' '+m.fileName).includes(q))).sort((a,b)=>b.updatedAt-a.updatedAt);
+  const categories=[...new Set(mats.map(m=>m.category||'Giáo trình'))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const list=mats.filter(m=>(mtF.cls==='all'||m.classId===mtF.cls)&&(mtF.category==='all'||(m.category||'Giáo trình')===mtF.category)&&(!q||normName(m.title+' '+m.fileName+' '+(m.category||'')).includes(q))).sort((a,b)=>b.updatedAt-a.updatedAt);
   const ln=id=>(byId(lessons,id)||{}).title||'';
   const total=list.reduce((x,m)=>x+m.size,0);
   return `<div class="page-head"><div><h2>Tài liệu giáo trình</h2><p>${list.length} tài liệu · ${fmtSize(total)} · tối đa ${fmtSize(MT_MAX)} mỗi tệp.${s.role==='admin'?' Admin chỉ xem và xóa.':''}</p></div><div class="head-actions">${s.role==='teacher'?`<button class="btn btn-primary" id="mt-add">${icon('plus')} Tải tài liệu lên</button>`:''}</div></div>
-  <div class="card mb" style="padding:12px 16px"><div class="flex" style="flex-wrap:wrap"><input id="mt-q" class="grow" style="min-width:180px" placeholder="Tìm tài liệu…" aria-label="Tìm tài liệu" value="${esc(mtF.q)}"><select class="role-select" id="mt-cls" aria-label="Lớp"><option value="all">Mọi lớp</option>${mine.map(c=>`<option value="${c.id}" ${mtF.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
-  <div class="card" style="padding:0"><div class="table-wrap" style="border:none">${list.length?`<table><thead><tr><th>Tài liệu</th><th>Tệp</th><th>Lớp</th><th>Bài giảng</th><th>Cập nhật</th><th>Tải</th><th style="text-align:right">Thao tác</th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.description?`<div class="small text-muted" style="max-width:260px">${esc(m.description)}</div>`:''}</td><td>${extBadge(m.ext)} <span class="small">${esc(m.fileName)}</span><div class="small text-muted">${fmtSize(m.size)} · v${m.version}</div></td><td>${classBadge(m.classId)}</td><td class="small">${esc(ln(m.lessonId))||'—'}</td><td class="small">${fmtDateTime(m.updatedAt)}<div class="text-muted">${esc(m.uploaderName||'')}</div></td><td>${m.downloads||0}</td>
+  <div class="card mb" style="padding:12px 16px"><div class="flex" style="flex-wrap:wrap"><input id="mt-q" class="grow" style="min-width:180px" placeholder="Tìm tài liệu…" aria-label="Tìm tài liệu" value="${esc(mtF.q)}"><select class="role-select" id="mt-category" aria-label="Phân loại tài liệu"><option value="all">Mọi phân loại</option>${categories.map(c=>`<option value="${esc(c)}" ${mtF.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select><select class="role-select" id="mt-cls" aria-label="Lớp"><option value="all">Mọi lớp</option>${mine.map(c=>`<option value="${c.id}" ${mtF.cls===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div>
+  <div class="card" style="padding:0"><div class="table-wrap" style="border:none">${list.length?`<table><thead><tr><th>Tài liệu</th><th>Phân loại</th><th>Tệp</th><th>Lớp</th><th>Bài giảng</th><th>Cập nhật</th><th>Tải</th><th style="text-align:right">Thao tác</th></tr></thead><tbody>${list.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.description?`<div class="small text-muted" style="max-width:260px">${esc(m.description)}</div>`:''}</td><td><span class="badge badge-violet">${esc(m.category||'Giáo trình')}</span></td><td>${extBadge(m.ext)} <span class="small">${esc(m.fileName)}</span><div class="small text-muted">${fmtSize(m.size)} · v${m.version}</div></td><td>${classBadge(m.classId)}</td><td class="small">${esc(ln(m.lessonId))||'—'}</td><td class="small">${fmtDateTime(m.updatedAt)}<div class="text-muted">${esc(m.uploaderName||'')}</div></td><td>${m.downloads||0}</td>
    <td><div class="row-actions"><button class="btn btn-soft btn-sm btn-icon" data-mdl="${m.id}" title="Tải xuống">${icon('arrowR')}</button>${s.role==='teacher'?`<button class="btn btn-ghost btn-sm btn-icon" data-medit="${m.id}" title="Sửa thông tin">${icon('edit')}</button><button class="btn btn-ghost btn-sm btn-icon" data-mrep="${m.id}" title="Thay tệp">${icon('refresh')}</button>`:''}<button class="btn btn-danger btn-sm btn-icon" data-mdel="${m.id}" title="Xóa">${icon('trash')}</button></div></td></tr>`).join('')}</tbody></table>`:emptyHtml(mats.length?'Không có tài liệu khớp bộ lọc':'Chưa có tài liệu nào',s.role==='teacher'?'Bấm "Tải tài liệu lên" để thêm giáo trình, slide hoặc bài tập cho lớp.':'')}</div></div><input type="file" id="mt-file-rep" hidden>`;
 };
 function materialForm(s,db,m){
@@ -196,6 +199,7 @@ function materialForm(s,db,m){
   const md=openModal(`<div class="modal-head"><h3>${m?'Sửa thông tin tài liệu':'Tải tài liệu lên'}</h3><button class="btn btn-ghost btn-icon" data-close>${icon('x')}</button></div><div class="modal-body">
    ${m?'':`<div class="field"><label>Tệp <span style="color:var(--red)">*</span></label><input type="file" id="mf-file" accept="${Object.keys(MT_TYPES).map(x=>'.'+x).join(',')}"><div class="small text-muted" style="margin-top:4px">Cho phép: ${Object.keys(MT_TYPES).join(', ')} · tối đa ${fmtSize(MT_MAX)}</div></div>`}
    <div class="field"><label>Tên tài liệu</label><input id="mf-title" maxlength="120" value="${esc(m?m.title:'')}" placeholder="Để trống sẽ lấy theo tên tệp"></div>
+   <div class="field"><label>Phân loại / chương</label><input id="mf-category" maxlength="40" value="${esc(m?(m.category||'Giáo trình'):'Giáo trình')}" placeholder="VD: Chương 3 · Định tuyến"></div>
    <div class="grid grid-2"><div class="field"><label>Lớp</label><select id="mf-class" ${m?'disabled':''}>${classes.map(c=>`<option value="${c.id}" ${m&&m.classId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
    <div class="field"><label>Gắn với bài giảng</label><select id="mf-lesson"><option value="">Không gắn</option>${db.lessons.map(l=>`<option value="${l.id}" ${m&&m.lessonId===l.id?'selected':''}>${esc(l.chapter+' · '+l.title)}</option>`).join('')}</select></div></div>
    <div class="field"><label>Mô tả</label><textarea id="mf-desc" rows="2" maxlength="300">${esc(m?m.description:'')}</textarea></div>
@@ -204,7 +208,7 @@ function materialForm(s,db,m){
   $('#mf-save',md).onclick=async()=>{
     const btn=$('#mf-save',md);btn.disabled=true;$('#mf-err',md).textContent='';
     try{
-      const v={title:$('#mf-title',md).value,classId:$('#mf-class',md).value,lessonId:$('#mf-lesson',md).value,description:$('#mf-desc',md).value};
+      const v={title:$('#mf-title',md).value,category:$('#mf-category',md).value,classId:$('#mf-class',md).value,lessonId:$('#mf-lesson',md).value,description:$('#mf-desc',md).value};
       if(m)await MT.update(m.id,v);else await MT.upload(v,$('#mf-file',md).files[0]);
       closeModal();toast(m?'Đã cập nhật tài liệu':'Đã tải tài liệu lên','success');render();
     }catch(e){btn.disabled=false;$('#mf-err',md).textContent=e.message}
@@ -219,6 +223,7 @@ BINDS.tmaterials=async(_,s)=>{
   $$('[data-mrep]').forEach(b=>b.onclick=()=>{target=b.dataset.mrep;rep.value='';rep.click()});
   if(rep)rep.onchange=async()=>{if(!rep.files[0]||!target)return;try{const m=await MT.replaceFile(target,rep.files[0]);toast('Đã thay tệp (phiên bản '+m.version+')','success');render()}catch(e){toast(e.message,'error')}};
   $('#mt-q').oninput=(()=>{let t;return e=>{clearTimeout(t);t=setTimeout(()=>{mtF.q=e.target.value;render()},350)}})();
+  $('#mt-category').onchange=e=>{mtF.category=e.target.value;render()};
   $('#mt-cls').onchange=e=>{mtF.cls=e.target.value;render()};
 };
 
@@ -235,7 +240,7 @@ VIEWS.materials=async(_,s)=>{
   const list=mats.filter(m=>(mtS.type==='all'||MT_TYPES[m.ext]===mtS.type)&&(!q||normName(m.title+' '+m.description).includes(q))).sort((a,b)=>b.updatedAt-a.updatedAt);
   const ln=id=>(byId(lessons,id)||{});
   return head+`<div class="card mb" style="padding:12px 16px"><div class="flex" style="flex-wrap:wrap"><input id="ms-q" class="grow" style="min-width:180px" placeholder="Tìm tài liệu…" aria-label="Tìm tài liệu" value="${esc(mtS.q)}"><select class="role-select" id="ms-type" aria-label="Loại tệp"><option value="all">Mọi loại</option>${exts.map(t=>`<option ${mtS.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
-  ${list.length?`<div class="grid grid-2">${list.map(m=>`<div class="card"><div class="flex" style="justify-content:space-between;align-items:flex-start"><b>${esc(m.title)}</b>${extBadge(m.ext)}</div>${m.description?`<p class="small text-muted mt">${esc(m.description)}</p>`:''}<p class="small text-muted mt">${esc(m.fileName)} · ${fmtSize(m.size)} · cập nhật ${ago(m.updatedAt)}${m.version>1?' · v'+m.version:''}</p>${m.lessonId&&ln(m.lessonId).title?`<p class="small">📖 <a href="#/lesson/${m.lessonId}">${esc(ln(m.lessonId).title)}</a></p>`:''}<div class="mt"><button class="btn btn-primary btn-sm" data-mdl="${m.id}">${icon('arrowR')} Tải xuống</button></div></div>`).join('')}</div>`:`<div class="card">${emptyHtml(mats.length?'Không có tài liệu khớp bộ lọc':'Chưa có tài liệu nào','Khi giảng viên đăng tài liệu cho lớp, chúng sẽ xuất hiện ở đây.')}</div>`}`;
+  ${list.length?`<div class="grid grid-2">${list.map(m=>`<div class="card"><div class="flex" style="justify-content:space-between;align-items:flex-start;gap:8px"><b>${esc(m.title)}</b><span class="badge badge-violet">${esc(m.category||'Giáo trình')}</span></div>${m.description?`<p class="small text-muted mt">${esc(m.description)}</p>`:''}<p class="small text-muted mt">${esc(m.fileName)} · ${fmtSize(m.size)} · cập nhật ${ago(m.updatedAt)}${m.version>1?' · v'+m.version:''}</p>${m.lessonId&&ln(m.lessonId).title?`<p class="small">📖 <a href="#/lesson/${m.lessonId}">${esc(ln(m.lessonId).title)}</a></p>`:''}<div class="mt"><button class="btn btn-primary btn-sm" data-mdl="${m.id}">${icon('arrowR')} Tải xuống</button></div></div>`).join('')}</div>`:`<div class="card">${emptyHtml(mats.length?'Không có tài liệu khớp bộ lọc':'Chưa có tài liệu nào','Khi giảng viên đăng tài liệu cho lớp, chúng sẽ xuất hiện ở đây.')}</div>`}`;
 };
 BINDS.materials=async()=>{
   const q=$('#ms-q');if(q){let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{mtS.q=q.value;render()},350)};$('#ms-type').onchange=e=>{mtS.type=e.target.value;render()}}

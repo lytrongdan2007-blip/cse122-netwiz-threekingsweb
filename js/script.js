@@ -2172,12 +2172,11 @@ BINDS.tdashboard=async()=>{
 VIEWS.tclass=async(_,s)=>{
   const [classes,users,progress,subs,lessons]=await Promise.all([mockApi.list('classes'),mockApi.list('users'),mockApi.list('progress'),mockApi.list('submissions'),mockApi.list('lessons')]);
   const mine=classes.filter(c=>c.teacherId===s.id);
-  const list=mine.length?mine:classes;
   const tname=id=>(users.find(u=>u.id===id)||{}).name||'—';
-  if(!list.length)return `<div class="page-head"><div><h2>Lớp học & sinh viên</h2><p>Chưa có lớp học nào trong hệ thống.</p></div></div>`+emptyHtml('Chưa có lớp học','Liên hệ Admin để tạo lớp và phân công giảng viên chủ nhiệm.');
+  if(!mine.length)return `<div class="page-head"><div><h2>Lớp học & sinh viên</h2><p>Bạn chưa được phân công chủ nhiệm lớp nào.</p></div></div>`+emptyHtml('Chưa có lớp được phân công','Liên hệ Admin để được phân công giảng viên chủ nhiệm.');
   return `
-  <div class="page-head"><div><h2>Lớp học & sinh viên</h2><p>${mine.length?`Bạn đang chủ nhiệm ${mine.length} lớp.`:'Bạn chưa được phân công chủ nhiệm lớp nào — dưới đây là tất cả các lớp trong hệ thống.'}</p></div></div>
-  ${list.map(c=>{
+  <div class="page-head"><div><h2>Lớp học & sinh viên</h2><p>Bạn đang chủ nhiệm ${mine.length} lớp.</p></div></div>
+  ${mine.map(c=>{
     const roster=users.filter(u=>u.role==='student'&&u.classId===c.id);
     const rows=roster.map(u=>{
       const done=progress.filter(p=>p.userId===u.id&&p.done).length;
