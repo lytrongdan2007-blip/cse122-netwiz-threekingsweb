@@ -1,0 +1,325 @@
+/* NetWiz - responsive design system
+   Centralizes breakpoint overrides for all role-based SPA screens. */
+
+@media (max-width: 1100px) {
+  :root {
+    --sidebar-w: 232px;
+  }
+
+  #view {
+    max-width: 100%;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    height: 58px;
+  }
+
+  #view {
+    padding: 16px 14px 34px;
+  }
+
+  .login-inner {
+    padding: 36px 18px;
+  }
+
+  .login-main {
+    max-width: 620px;
+  }
+
+  .login-form-card {
+    min-width: 0;
+  }
+
+  .role-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .role-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .role-card .role-go {
+    margin-left: 0;
+  }
+
+  .page-head {
+    align-items: stretch;
+  }
+
+  .head-actions {
+    width: 100%;
+  }
+
+  .head-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 620px;
+  }
+
+  .modal {
+    max-height: calc(100vh - 24px);
+  }
+
+  .v3-toolbar,
+  .cw-toolbar,
+  .ax-toolbar,
+  .at-toolbar {
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --topbar-h: 58px;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  .topbar {
+    gap: 7px;
+  }
+
+  .topbar-title {
+    font-size: 14px;
+  }
+
+  .role-select {
+    max-width: 116px;
+  }
+
+  #view {
+    padding: 14px 10px 28px;
+  }
+
+  .card {
+    border-radius: 14px;
+    padding: 15px;
+  }
+
+  .page-head {
+    gap: 10px;
+  }
+
+  .page-head h2 {
+    font-size: 18px;
+  }
+
+  .grid,
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-card {
+    gap: 10px;
+  }
+
+  .stat-ico {
+    width: 42px;
+    height: 42px;
+  }
+
+  .stat-val {
+    font-size: 21px;
+  }
+
+  .login-inner {
+    min-height: 100vh;
+    padding: 24px 12px;
+  }
+
+  .login-hero {
+    margin-bottom: 20px;
+  }
+
+  .login-logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+  }
+
+  .login-hero p {
+    font-size: 13.5px;
+  }
+
+  .login-form-card {
+    padding: 18px 14px;
+  }
+
+  .role-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .role-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .role-card .role-go {
+    margin-left: auto;
+  }
+
+  .acc-chips {
+    flex-direction: column;
+  }
+
+  .acc-chip {
+    width: 100%;
+  }
+
+  .tabs,
+  .tab-bar,
+  .v3-tabs {
+    width: 100%;
+  }
+
+  .tabs {
+    overflow-x: auto;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+  }
+
+  .dl-item {
+    align-items: flex-start;
+  }
+
+  .dl-item .row-actions {
+    flex-direction: column;
+  }
+
+  .modal {
+    border-radius: 16px;
+  }
+
+  #modal-root {
+    padding: 8px;
+  }
+
+  .modal-head,
+  .modal-body,
+  .modal-foot {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .modal-foot {
+    flex-wrap: wrap;
+  }
+
+  .modal-foot .btn {
+    flex: 1 1 auto;
+  }
+
+  #toasts {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    max-width: none;
+  }
+
+  .toast {
+    width: 100%;
+  }
+
+  .loader-wrap {
+    min-height: 220px;
+    padding: 48px 12px;
+  }
+
+  .empty {
+    padding: 32px 10px;
+  }
+
+  .lab-toolbar,
+  .v3-toolbar,
+  .v3-controls,
+  .cw-toolbar,
+  .ax-toolbar,
+  .at-toolbar {
+    gap: 7px;
+  }
+
+  .lab-toolbar .btn,
+  .v3-tools .btn,
+  .v3-controls .btn,
+  .head-actions .btn {
+    min-height: 40px;
+  }
+
+  .lab-canvas,
+  #lab-svg,
+  .sim-canvas,
+  .v3-view {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    padding-left: 14px;
+  }
+
+  .topbar .role-select {
+    width: 34px;
+    overflow: hidden;
+    padding-left: 9px;
+  }
+
+  .login-foot {
+    align-items: stretch;
+  }
+
+  .login-foot .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .subnet-results,
+  .ch-donut-wrap,
+  .enc-row,
+  .enc-steps {
+    width: 100%;
+  }
+
+  .ch-donut-wrap {
+    justify-content: center;
+  }
+
+  .ch-legend {
+    min-width: 100%;
+  }
+
+  .ch-hrow {
+    grid-template-columns: minmax(58px, 34%) 1fr 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
