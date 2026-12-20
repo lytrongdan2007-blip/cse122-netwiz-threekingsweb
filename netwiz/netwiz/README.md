@@ -134,3 +134,11 @@ Mở `http://localhost:8080`. Có thể dùng VS Code Live Server thay thế. D�
 
 ### Ghi chú kiểm thử v6.2
 Mã JavaScript và CSS đã được kiểm tra cú pháp. Môi trường tạo bản nâng cấp không cho phép Chromium truy cập máy chủ cục bộ (`ERR_BLOCKED_BY_ADMINISTRATOR`), vì vậy cần chạy website trên máy của bạn để xác nhận thao tác WebGL và trình đọc PDF theo trình duyệt thực tế. Nếu WebGL không khả dụng, trang mô phỏng cung cấp chế độ 2D. PDF được đọc bằng trình đọc nhúng sẵn của trình duyệt; có nút tải xuống dự phòng.
+
+## v6.2.1 — Ổn định dữ liệu và phiên đăng nhập
+- Chuẩn hóa các bảng dữ liệu nền tảng khi LocalStorage thiếu một số trường, đồng thời giữ lại những bảng hợp lệ đang có.
+- Không reset toàn bộ dữ liệu chỉ vì thao tác lưu bản vá cấu trúc thất bại do bộ nhớ đầy.
+- Phiên đăng nhập được đối chiếu với tài khoản hiện tại: tài khoản đã bị xóa/khóa sẽ phải đăng nhập lại; vai trò và thông tin phiên được đồng bộ theo dữ liệu tài khoản mới nhất.
+- Bổ sung di trú trạng thái tài khoản cũ và gán lớp mặc định cho sinh viên cũ chưa có lớp.
+- Đã chạy `node --check` cho toàn bộ 15 tệp JavaScript và kiểm tra các đường dẫn tài nguyên cục bộ được tham chiếu trong `index.html`.
+- Đây vẫn là Mock API phía trình duyệt; kiểm tra vai trò ở giao diện không thay thế xác thực/phân quyền phía máy chủ khi triển khai thật.

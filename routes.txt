@@ -1,0 +1,31 @@
+﻿
+netwiz\js\attendance.js:488:ROUTES.attend={roles:['student'],label:'Điểm danh',icon:'check',title:'Điểm danh'};
+netwiz\js\attendance.js:489:ROUTES.tattend={roles:['teacher'],label:'Điểm danh',icon:'check',title:'Điểm danh'};
+netwiz\js\attendance.js:490:ROUTES.aattend={roles:['admin'],label:'Điểm danh',icon:'check',title:'Điểm danh toàn 
+hệ thống'};
+netwiz\js\classwork.js:769:ROUTES.myclass={roles:['student'],label:'Lớp của tôi',icon:'grad',title:'Lớp của tôi'};
+netwiz\js\classwork.js:770:ROUTES.alog={roles:['admin'],label:'Nhật ký thao tác',icon:'shield',title:'Nhật ký thao 
+tác'};
+netwiz\js\exams-ui.js:389:ROUTES.exams={roles:['student'],label:'Bài kiểm tra',icon:'quiz',title:'Bài kiểm tra & 
+Quiz phòng'};
+netwiz\js\exams-ui.js:390:ROUTES.texams={roles:['teacher'],label:'Đề thi & Quiz phòng',icon:'award',title:'Đề thi 
+& Quiz phòng'};
+netwiz\js\exams-ui.js:391:ROUTES.aexams={roles:['admin'],label:'Thi & Quiz',icon:'award',title:'Thi & Quiz toàn hệ 
+thống'};
+netwiz\js\materials.js:341:ROUTES.materials={roles:['student'],label:'Tài liệu học tập',icon:'folder',title:'Tài 
+liệu học tập'};
+netwiz\js\materials.js:342:ROUTES.tmaterials={roles:['teacher','admin'],label:'Tài liệu giáo 
+trình',icon:'folder',title:'Tài liệu giáo trình'};
+netwiz\js\materials.js:343:ROUTES.tprogress={roles:['teacher','admin'],label:'Kết quả học 
+tập',icon:'chart',title:'Kết quả học tập'};
+netwiz\js\notify.js:466:ROUTES.notices={roles:['student','teacher','admin'],label:'Trung tâm thông 
+báo',icon:'bell',title:'Thông báo'};
+netwiz\js\notify.js:467:ROUTES.tcalendar={roles:['teacher'],label:'Lịch lớp',icon:'calendar',title:'Lịch lớp'};
+netwiz\js\notify.js:468:ROUTES.acalendar={roles:['admin'],label:'Lịch hệ thống',icon:'calendar',title:'Lịch hệ 
+thống'};
+netwiz\js\viz3d-core.js:156:ROUTES.models3d={roles:['student'],label:'Mô hình 3D',icon:'network',title:'Mô hình 3D 
+học tập'};
+netwiz\js\viz3d-core.js:157:ROUTES.tmodels3d={roles:['teacher'],label:'Mô hình 3D',icon:'network',title:'Mô hình 
+3D học tập'};
+
+
