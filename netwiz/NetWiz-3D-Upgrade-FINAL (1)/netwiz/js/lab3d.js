@@ -252,10 +252,10 @@ function lab3dSetupScene(){
       if(!V3.reduced())lab3dUpdatePacket(dt);
       if(lab3dSelected&&!V3.reduced()&&lab3dNodes.has(lab3dSelected)){const selected=lab3dNodes.get(lab3dSelected);selected.traverse(o=>{if(o.userData.led&&o.material&&o.material.emissive)o.material.emissiveIntensity=.9+Math.sin(t*4)*.55})}
     };
-    lab3dBindSceneEvents();
+    lab3dBindSceneEvents(host);
   });
 }
-function lab3dBindSceneEvents(){
+function lab3dBindSceneEvents(host){
   const canvas=lab3dStage.renderer.domElement,THREE=lab3dStage.THREE,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();let drag=null;
   const cast=(e)=>{const r=canvas.getBoundingClientRect();pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,lab3dStage.camera)};const pick=(e)=>{cast(e);const roots=[...lab3dNodes.values()];const hits=raycaster.intersectObjects(roots,true);for(const h of hits){let o=h.object;while(o&&!o.userData.deviceId)o=o.parent;if(o?.userData.deviceId)return o.userData.deviceId}return null};const pickLink=(e)=>{cast(e);const group=lab3dSceneRoot.getObjectByName('connections');if(!group)return -1;const hit=raycaster.intersectObjects(group.children,false).find(h=>Number.isInteger(h.object.userData.linkIndex));return hit?hit.object.userData.linkIndex:-1};
   const worldPoint=e=>{const r=canvas.getBoundingClientRect();pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,lab3dStage.camera);return raycaster.ray.intersectPlane(plane,hitPoint)?hitPoint.clone():null};
