@@ -1,0 +1,71 @@
+/* NetWiz Next Generation — Hẹn giảng viên (giai đoạn 6, nạp sau nextgen.css).
+   Biến brand --ng-navy/--ng-orange/--ng-offwhite + biến theme sẵn có,
+   tiền tố .ap-, không CSS inline. */
+
+.ap-h3{margin:4px 0 12px;font-size:16px;color:var(--text)}
+.ap-office{display:flex;gap:14px;align-items:center;margin-bottom:18px;
+  border-left:4px solid var(--ng-orange);background:var(--grad-soft)}
+.ap-office>svg.ic{width:22px;height:22px;flex:none;color:var(--ng-orange-deep)}
+[data-theme="dark"] .ap-office>svg.ic{color:var(--ng-orange)}
+.ap-office p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.ap-office .btn{flex:none}
+
+.ap-teachers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px}
+.ap-teachers-one{grid-template-columns:minmax(0,560px)}
+.ap-teacher{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ap-teacher.ap-selected{border-color:var(--ng-orange);box-shadow:0 0 0 2px var(--ng-orange),var(--shadow)}
+.ap-teacher-head{display:flex;gap:12px;align-items:flex-start;width:100%}
+.ap-teacher-head h3{margin:0;font-size:16px;color:var(--text)}
+.ap-teacher-head .badge{flex:none}
+.ap-avatar{width:48px;height:48px;font-size:17px;box-shadow:inset 0 -3px 0 var(--ng-orange)}
+.ap-spec{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.ap-demo{color:var(--ng-orange-deep);font-weight:700;font-size:11.5px;white-space:nowrap}
+[data-theme="dark"] .ap-demo{color:var(--ng-orange)}
+.ap-mine{display:flex;align-items:center;gap:6px;margin:0;font-size:12.5px;font-weight:700;color:var(--ng-orange-deep)}
+[data-theme="dark"] .ap-mine{color:var(--ng-orange)}
+.ap-contact{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;width:100%}
+.ap-contact li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--text);overflow-wrap:anywhere}
+.ap-contact svg.ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--muted)}
+.ap-contact a{color:var(--primary);font-weight:600;text-decoration:none}
+.ap-contact a:hover{text-decoration:underline}
+
+.ap-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.ap-hint{color:var(--muted);font-size:12.5px;line-height:1.55;margin:6px 0 12px}
+.ap-hint:empty{margin:0}
+.ap-form-err{background:var(--red-bg);color:var(--red);border-radius:11px;
+  padding:10px 13px;font-size:13px;font-weight:600;margin:0 0 12px}
+
+.ap-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.ap-stat{background:var(--surface2);border:1px solid var(--border);border-radius:13px;
+  padding:10px 12px;text-align:center}
+.ap-stat b{display:block;font-size:20px;color:var(--text);line-height:1.15}
+.ap-stat span{font-size:11.5px;color:var(--muted);font-weight:700}
+
+.ap-list{display:flex;flex-direction:column;gap:12px}
+.ap-item{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.ap-item-head{display:flex;gap:11px;align-items:flex-start}
+.ap-item-head .badge{flex:none}
+.ap-when{display:flex;align-items:center;gap:6px;margin:3px 0 0;color:var(--muted);font-size:13px;font-weight:600;flex-wrap:wrap}
+.ap-when svg.ic{width:15px;height:15px;color:var(--ng-orange-deep)}
+[data-theme="dark"] .ap-when svg.ic{color:var(--ng-orange)}
+.ap-topic{margin:10px 0 0;color:var(--text);font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ap-proposed{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 13px;
+  border-radius:11px;background:var(--violet-bg);color:var(--text);font-size:13.5px;line-height:1.55}
+.ap-proposed svg.ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--violet)}
+.ap-note{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.55;overflow-wrap:anywhere}
+.ap-note svg.ic{width:14px;height:14px;vertical-align:-2px}
+.ap-note a{color:var(--primary);text-decoration:none;font-weight:600}
+.ap-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ap-table td{vertical-align:top}
+
+@media(max-width:1100px){
+  .ap-cols{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .ap-office{flex-wrap:wrap}
+  .ap-teachers{grid-template-columns:1fr}
+  .ap-teacher-head{flex-wrap:wrap}
+  .ap-stats{grid-template-columns:repeat(2,1fr)}
+  .ap-item-head{flex-wrap:wrap}
+  .ap-actions .btn{flex:1 1 auto}
+}

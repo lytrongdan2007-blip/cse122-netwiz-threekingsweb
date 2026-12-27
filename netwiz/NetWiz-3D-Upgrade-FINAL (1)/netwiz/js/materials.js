@@ -347,3 +347,186 @@ ROUTES.tprogress={roles:['teacher','admin'],label:'Kết quả học tập',icon
   move('materials','lesson');move('tmaterials','notices');move('tprogress','tmaterials');
   const copy={...ROUTES};keys.forEach(k=>delete ROUTES[k]);keys.forEach(k=>{ROUTES[k]=copy[k]});
 })();
+
+/* =====================================================================
+   PDF BÀI GIẢNG — giảng viên tải PDF gắn với bài học (Quản lý bài giảng)
+   - Tái sử dụng IndexedDB `netwiz_files`/store `blobs` (MT_DB) cho nội dung
+     tệp; KHÔNG lưu dữ liệu PDF vào localStorage.
+   - Metadata nhỏ nằm ở `db.lecturePdfs`, tách khỏi `materials` vì tài liệu
+     giáo trình bị khóa theo lớp (classId), còn bài giảng là toàn cục:
+     mọi sinh viên đang hoạt động đều đọc được PDF của bài học.
+   - Chỉ giảng viên tải lên; chỉ người đã tải lên mới xóa được (kiểm tra ở
+     tầng hàm, không chỉ ẩn nút). Route #/tlessons vốn chỉ dành cho
+     giảng viên nên admin không có giao diện quản lý PDF bài giảng.
+   ===================================================================== */
+const LP={};
+LP.MAX=MT_MAX; // 10 MB, cùng giới hạn với tài liệu giáo trình
+const lpList=db=>Array.isArray(db.lecturePdfs)?db.lecturePdfs:[];
+const lpIcon=()=>`<span class="lp-pdf-icon" aria-hidden="true">${icon('file')}<small>PDF</small></span>`;
+
+/* Di trú cộng thêm: DB cũ chưa có lecturePdfs vẫn chạy bình thường */
+const _lpInit=initDb;
+initDb=function(){_lpInit();const db=mockApi._db();if(!Array.isArray(db.lecturePdfs)){db.lecturePdfs=[];mockApi._save(db)}};
+const _lpSeed=seedData;
+seedData=function(){const d=_lpSeed();d.lecturePdfs=[];return d};
+
+/* ---------------- Kiểm tra tệp PDF ---------------- */
+async function lpBytesContain(file,start,end,needle){
+  const buf=new Uint8Array(await file.slice(start,end).arrayBuffer());
+  const n=[...needle].map(c=>c.charCodeAt(0));
+  outer:for(let i=0;i<=buf.length-n.length;i++){for(let j=0;j<n.length;j++)if(buf[i+j]!==n[j])continue outer;return true}
+  return false;
+}
+LP.validate=async function(file){
+  if(!file||!file.name)fail('Hãy chọn một file PDF.');
+  const name=cleanName(file.name);
+  if(!name)fail('Tên file không hợp lệ.');
+  if(fileExt(name)!=='pdf')fail('Chỉ chấp nhận file PDF (.pdf).');
+  if(file.type&&file.type!=='application/pdf'&&file.type!=='application/x-pdf')fail('File được chọn không phải PDF (loại tệp: '+file.type+').');
+  if(!file.size)fail('File PDF rỗng (0 B).');
+  if(file.size>LP.MAX)fail(`File quá lớn (${fmtSize(file.size)}). Tối đa ${fmtSize(LP.MAX)} mỗi file.`);
+  /* Chữ ký %PDF- nằm trong 1024 byte đầu và %%EOF ở cuối file theo đặc tả PDF */
+  if(!await lpBytesContain(file,0,Math.min(1024,file.size),'%PDF-'))fail('File không phải PDF thật hoặc đã hỏng (thiếu chữ ký %PDF-).');
+  if(!await lpBytesContain(file,Math.max(0,file.size-2048),file.size,'%%EOF'))fail('File PDF có vẻ chưa tải xong hoặc đã hỏng (thiếu dấu kết thúc %%EOF).');
+  return {name};
+};
+
+/* ---------------- Nghiệp vụ ---------------- */
+LP.upload=async function(lessonId,file,onProgress){
+  const s=needRole('teacher');
+  const db=dbRead();
+  const lesson=byId(db.lessons,lessonId);
+  if(!lesson)fail('Hãy chọn bài giảng để gắn PDF.');
+  const f=await LP.validate(file);
+  if(lpList(db).some(p=>p.lessonId===lessonId&&p.fileName===f.name&&p.size===file.size))fail('File PDF này đã được tải lên cho bài giảng đã chọn.');
+  const id=uid();
+  const raw=await mtReadBlob(file,onProgress);
+  if(onProgress)onProgress(88,'Đang lưu PDF vào IndexedDB');
+  await MT_DB.put(id,new Blob([raw],{type:'application/pdf'}));
+  try{
+    if(onProgress)onProgress(96,'Đang lưu thông tin tài liệu');
+    const db2=dbRead();if(!Array.isArray(db2.lecturePdfs))db2.lecturePdfs=[];
+    if(!byId(db2.lessons,lessonId))fail('Bài giảng đã chọn không còn tồn tại.');
+    const p={id,lessonId,fileName:f.name,mime:'application/pdf',size:file.size,uploaderId:s.id,uploaderName:s.name,createdAt:Date.now(),storage:'indexeddb',kind:'lecture-pdf'};
+    db2.lecturePdfs.push(p);mockApi._save(db2);
+    CW.log('Tải lên PDF bài giảng',`${f.name} · ${lesson.title} (${fmtSize(file.size)})`,'');
+    if(onProgress)onProgress(100,'Đã lưu thành công');
+    return p;
+  }catch(e){await MT_DB.del(id).catch(()=>{});throw e}
+};
+LP.remove=async function(id){
+  const s=needRole('teacher');
+  const db=dbRead();const p=byId(lpList(db),id);
+  if(!p)fail('File PDF không tồn tại hoặc đã bị xóa.');
+  if(p.uploaderId!==s.id)fail('Bạn chỉ xóa được PDF do chính mình tải lên.');
+  await MT_DB.del(id); /* lỗi IndexedDB -> giữ nguyên metadata, báo lỗi thật */
+  const db2=dbRead();db2.lecturePdfs=lpList(db2).filter(x=>x.id!==id);mockApi._save(db2);
+  CW.log('Xóa PDF bài giảng',p.fileName,'');
+};
+LP.get=async function(id){
+  const s=needRole('student','teacher');
+  const db=dbRead();
+  if(s.role==='student'){const u=byId(db.users,s.id);if(!u||u.status!=='active')fail('Tài khoản của bạn không còn hoạt động.')}
+  const p=byId(lpList(db),id);
+  if(!p)fail('File PDF không tồn tại hoặc đã bị xóa.');
+  const blob=await MT_DB.get(id);
+  if(!blob)fail('Không tìm thấy nội dung PDF trong trình duyệt này (file được lưu cục bộ theo từng trình duyệt).');
+  return {blob:new Blob([blob],{type:'application/pdf'}),name:p.fileName,meta:p};
+};
+LP.preview=async function(id){
+  const r=await LP.get(id);
+  const url=URL.createObjectURL(r.blob);
+  const modal=openModal(`<div class="modal-head"><div><h3>Đọc PDF bài giảng</h3><p class="small text-muted">${esc(r.name)} · ${fmtSize(r.meta.size)}</p></div><div class="head-actions"><button class="btn btn-soft btn-sm" id="lp-pdf-full">Toàn màn hình</button><button class="btn btn-ghost btn-icon" data-close aria-label="Đóng">${icon('x')}</button></div></div><div class="modal-body mt-pdf-body"><iframe id="lp-pdf-frame" class="mt-pdf-frame" title="Trình đọc PDF: ${esc(r.name)}" src="${url}#toolbar=1&navpanes=0&view=FitH" allow="fullscreen"></iframe><div class="small text-muted mt-pdf-note">Trình đọc PDF tích hợp của trình duyệt cung cấp điều hướng trang, phóng to/thu nhỏ và tìm kiếm. Nếu trình duyệt không hiển thị PDF nhúng, hãy tải file về để mở.</div></div><div class="modal-foot"><button class="btn btn-ghost" data-close>Đóng</button><button class="btn btn-primary" id="lp-pdf-download">${icon('arrowR')} Tải PDF</button></div>`,{large:true});
+  const frame=$('#lp-pdf-frame',modal);
+  $('#lp-pdf-full',modal).onclick=()=>{if(frame.requestFullscreen)frame.requestFullscreen().catch(()=>toast('Trình duyệt không cho phép toàn màn hình.','info'))};
+  $('#lp-pdf-download',modal).onclick=()=>mtSave(r.blob,r.name);
+  const root=$('#modal-root'),observer=new MutationObserver(()=>{if(!root.contains(modal)){URL.revokeObjectURL(url);observer.disconnect()}});
+  observer.observe(root,{childList:true,subtree:true});
+};
+/* Một listener ủy quyền duy nhất, đăng ký một lần khi nạp file */
+document.addEventListener('click',async e=>{
+  const pv=e.target.closest('[data-lppv]');
+  if(pv){e.preventDefault();pv.disabled=true;try{await LP.preview(pv.dataset.lppv)}catch(err){toast(err.message,'error')}finally{pv.disabled=false}return}
+  const dl=e.target.closest('[data-lpdl]');if(!dl)return;
+  e.preventDefault();dl.disabled=true;
+  try{const r=await LP.get(dl.dataset.lpdl);mtSave(r.blob,r.name);toast('Đang tải xuống: '+r.name,'success')}
+  catch(err){toast(err.message,'error')}
+  finally{dl.disabled=false}
+});
+
+/* ---------------- Modal tải lên (giảng viên) ---------------- */
+function lpUploadModal(){
+  const db=dbRead();const lessons=db.lessons||[];
+  const chapters=[...new Set(lessons.map(l=>l.chapter))];
+  const md=openModal(`<div class="modal-head"><h3>Tải lên PDF bài giảng</h3><button class="btn btn-ghost btn-icon" data-close aria-label="Đóng">${icon('x')}</button></div><div class="modal-body">
+   <label class="mt-dropzone lp-dropzone" id="lp-dropzone"><input type="file" id="lp-file" accept="application/pdf,.pdf" aria-label="Chọn file PDF bài giảng">${lpIcon()}<b>Kéo thả file PDF vào đây hoặc bấm để chọn</b><small>Chỉ file PDF · tối đa ${fmtSize(LP.MAX)} mỗi file · lưu trong trình duyệt này (IndexedDB)</small></label>
+   <div class="field"><label for="lp-lesson">Bài giảng / chương liên kết</label><select id="lp-lesson"><option value="">— Chọn bài giảng —</option>${chapters.map(c=>`<optgroup label="${esc(c)}">${lessons.filter(l=>l.chapter===c).map(l=>`<option value="${esc(l.id)}">${esc(l.title)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+   <div class="lp-status is-empty" id="lp-status" role="status" aria-live="polite">${icon('file')}<span>Chưa chọn file PDF.</span></div>
+   <div class="mt-upload-progress" id="lp-progress-wrap" hidden><div class="flex lp-progress-head"><b id="lp-progress-label">Đang chuẩn bị</b><span id="lp-progress-value">0%</span></div><div class="progress mt"><span id="lp-progress-bar" class="lp-progress-bar"></span></div></div>
+   </div>
+   <div class="modal-foot"><button class="btn btn-ghost" data-close id="lp-cancel">Hủy</button><button class="btn btn-primary" id="lp-save" disabled>${icon('check')} Tải lên PDF</button><button class="btn btn-primary" id="lp-done" hidden>Hoàn tất</button></div>`);
+  const input=$('#lp-file',md),drop=$('#lp-dropzone',md),status=$('#lp-status',md),save=$('#lp-save',md),sel=$('#lp-lesson',md);
+  let chosen=null,busy=false;
+  const setStatus=(kind,msg)=>{status.className='lp-status is-'+kind;status.innerHTML=icon(kind==='error'?'alert':kind==='success'?'check':'file')+`<span>${esc(msg)}</span>`};
+  const refresh=()=>{save.disabled=busy||!chosen||!sel.value};
+  const choose=async file=>{
+    chosen=null;refresh();if(!file){setStatus('empty','Chưa chọn file PDF.');return}
+    setStatus('loading','Đang kiểm tra file…');
+    try{const f=await LP.validate(file);chosen=file;setStatus('ready',`${f.name} · ${fmtSize(file.size)} — sẵn sàng tải lên.`)}
+    catch(e){setStatus('error',e.message)}
+    refresh();
+  };
+  input.onchange=()=>choose(input.files[0]);
+  sel.onchange=refresh;
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('dragover')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('dragover')}));
+  drop.addEventListener('drop',e=>choose(e.dataTransfer&&e.dataTransfer.files[0]));
+  save.onclick=async()=>{
+    if(busy||!chosen)return;busy=true;refresh();
+    const wrap=$('#lp-progress-wrap',md);wrap.hidden=false;
+    setStatus('loading','Đang tải PDF lên…');
+    const onProgress=(pct,label)=>{$('#lp-progress-label',md).textContent=label;$('#lp-progress-value',md).textContent=pct+'%';$('#lp-progress-bar',md).style.width=pct+'%'};
+    try{
+      const p=await LP.upload(sel.value,chosen,onProgress);
+      setStatus('success',`Đã tải lên thành công: ${p.fileName} (${fmtSize(p.size)}). Sinh viên đọc được ở trang bài học tương ứng.`);
+      save.hidden=true;$('#lp-cancel',md).hidden=true;
+      const done=$('#lp-done',md);done.hidden=false;done.focus();
+      done.onclick=()=>{closeModal();render()};
+    }catch(e){busy=false;wrap.hidden=true;setStatus('error',e.message);refresh()}
+  };
+}
+
+/* ---------------- Khu vực PDF trong Quản lý bài giảng ---------------- */
+function lpRowHtml(p,lesson,s,teacher){
+  return `<div class="dl-item lp-item">${lpIcon()}<div class="grow"><b>${esc(p.fileName)}</b><span>${fmtSize(p.size)}${lesson?` · ${esc(lesson.chapter)} · ${esc(lesson.title)}`:' · Bài giảng đã bị xóa'} · ${esc(p.uploaderName||'')} · ${fmtDateTime(p.createdAt)}</span></div><div class="head-actions lp-actions"><button class="btn btn-primary btn-sm" data-lppv="${esc(p.id)}">${icon('eye')} Xem trước</button><button class="btn btn-soft btn-sm" data-lpdl="${esc(p.id)}">${icon('arrowR')} Tải xuống</button>${teacher&&s&&p.uploaderId===s.id?`<button class="btn btn-danger btn-sm" data-lpdel="${esc(p.id)}">${icon('trash')} Xóa</button>`:''}</div></div>`;
+}
+const _lpTLessons=VIEWS.tlessons;
+VIEWS.tlessons=async(param,s)=>{
+  const html=await _lpTLessons(param,s);
+  const db=dbRead();
+  const list=[...lpList(db)].sort((a,b)=>b.createdAt-a.createdAt);
+  const total=list.reduce((x,p)=>x+p.size,0);
+  return html+`<section class="card mt lp-section" aria-labelledby="lp-title"><div class="lp-section-head"><div><div class="card-title lp-card-title" id="lp-title">${icon('file')} PDF bài giảng</div><p class="small text-muted">${list.length} file PDF · ${fmtSize(total)} · tối đa ${fmtSize(LP.MAX)} mỗi file. PDF gắn với bài giảng và sinh viên đọc ngay ở trang bài học.</p></div><button class="btn btn-primary" id="lp-add">${icon('plus')} Tải lên PDF</button></div>
+  ${list.length?`<div class="dl-list">${list.map(p=>lpRowHtml(p,byId(db.lessons,p.lessonId),s,true)).join('')}</div>`:emptyHtml('Chưa có PDF bài giảng nào','Bấm "Tải lên PDF", chọn file từ máy tính rồi gắn với bài giảng tương ứng.')}
+  <p class="small text-muted mt">File lưu trong IndexedDB của trình duyệt này (bản demo chưa có máy chủ), nên vẫn còn sau khi tải lại trang nhưng không tự đồng bộ sang máy khác.</p></section>`;
+};
+const _lpTLessonsBind=BINDS.tlessons;
+BINDS.tlessons=async(param,s)=>{
+  await _lpTLessonsBind(param,s);
+  const add=$('#lp-add');
+  if(add)add.onclick=()=>{if(!(dbRead().lessons||[]).length)return toast('Hãy tạo bài giảng trước khi tải PDF lên.','error');lpUploadModal()};
+  $$('[data-lpdel]').forEach(b=>b.onclick=()=>{
+    const p=byId(lpList(dbRead()),b.dataset.lpdel);if(!p)return render();
+    openConfirm('Xóa PDF bài giảng?',`"${p.fileName}" sẽ bị xóa khỏi kho và sinh viên không đọc được nữa.`,async()=>{await LP.remove(p.id);toast('Đã xóa PDF bài giảng','info');render()});
+  });
+};
+
+/* ---------------- PDF ở trang bài học (sinh viên) ---------------- */
+const _lpLesson=VIEWS.lesson;
+VIEWS.lesson=async(param,s)=>{
+  const html=await _lpLesson(param,s);
+  if(!html.includes('lesson-content'))return html;
+  const db=dbRead();const lesson=byId(db.lessons,param);if(!lesson)return html;
+  const list=lpList(db).filter(p=>p.lessonId===param).sort((a,b)=>b.createdAt-a.createdAt);
+  return html+`<section class="card mt lp-section" aria-labelledby="lp-lesson-title"><div class="card-title" id="lp-lesson-title">${icon('file')} PDF bài giảng</div>${list.length?`<div class="dl-list">${list.map(p=>lpRowHtml(p,lesson,s,false)).join('')}</div>`:emptyHtml('Bài học này chưa có PDF','Khi giảng viên đăng PDF cho bài học, file sẽ xuất hiện ở đây.')}</section>`;
+};

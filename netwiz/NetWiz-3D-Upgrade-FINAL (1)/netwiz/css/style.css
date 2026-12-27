@@ -741,10 +741,10 @@ kbd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--surfa
 .osi3d-scene{flex:1;perspective:1100px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;outline:none;min-width:0}
 .osi3d-scene:focus-visible{outline:3px solid var(--primary);outline-offset:-3px;border-radius:12px}
 .osi-stack{position:relative;width:240px;height:96px;transform-style:preserve-3d;transition:transform .08s linear}
-.osi-layer{position:absolute;inset:0;transform-style:preserve-3d;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:var(--c);color:#fff;opacity:.93;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.22,.8,.36,1),filter .2s,opacity .2s;cursor:pointer;padding:4px}
-.osi-layer b{font-size:22px;line-height:1}.osi-layer span{font-weight:700;font-size:14px}.osi-layer i{font-size:11.5px;opacity:.9;font-style:normal}
-.osi-layer:hover{filter:brightness(1.12)}
-.osi-layer.on{opacity:1;outline:3px solid #fde047;outline-offset:2px}
+.osi-stack .osi-layer{position:absolute;inset:0;transform-style:preserve-3d;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:var(--c);color:#fff;opacity:.93;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.22,.8,.36,1),filter .2s,opacity .2s;cursor:pointer;padding:4px}
+.osi-stack .osi-layer b{font-size:22px;line-height:1}.osi-stack .osi-layer span{font-weight:700;font-size:14px}.osi-stack .osi-layer i{font-size:11.5px;opacity:.9;font-style:normal}
+.osi-stack .osi-layer:hover{filter:brightness(1.12)}
+.osi-stack .osi-layer.on{opacity:1;outline:3px solid #fde047;outline-offset:2px}
 .osi-tcp{width:118px;display:flex;flex-direction:column;gap:6px;padding:4px 0}
 .osi-t{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:10px;border:2px dashed var(--border2);background:var(--surface);padding:4px;font-size:12px;transition:.2s;min-height:50px}
 .osi-t b{font-size:12.5px}.osi-t i{font-style:normal;color:var(--muted)}.osi-t small{color:var(--faint);font-weight:700}
@@ -772,7 +772,7 @@ kbd{font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--surfa
 .enc-dot.on{background:var(--grad);color:#fff;border-color:transparent;transform:scale(1.12)}
 .enc-info{background:var(--blue-bg);border-radius:12px;padding:11px 14px;font-size:13.8px;line-height:1.55;margin-top:10px}
 @media(max-width:900px){.v3-layout{grid-template-columns:1fr}.v3-view{height:340px}.v3-side{max-height:none}.enc-stage{grid-template-columns:1fr}.enc-side{flex-direction:row;justify-content:center}.osi3d-wrap{min-height:400px}.osi-tcp{width:92px}.osi-stack{width:190px;height:120px}}
-@media(max-width:520px){.v3-tools .btn{flex:1 1 auto}.osi-layer span{font-size:12px}.osi-layer i{display:none}}
+@media(max-width:520px){.v3-tools .btn{flex:1 1 auto}.osi-stack .osi-layer span{font-size:12px}.osi-stack .osi-layer i{display:none}}
 @media (prefers-reduced-motion:reduce){.osi-layer,.osi-stack,.enc-visual.pop .enc-pdu,.enc-visual.pop .enc-bits{transition:none!important;animation:none!important}}
 /* v6 biểu đồ dashboard */
 .ui6-section{margin-top:22px}.ui6-h{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 12px}.ui6-h svg{width:18px;height:18px;color:var(--primary)}
@@ -973,3 +973,33 @@ tbody tr{transition:background .12s}tbody tr:hover{background:var(--surface2)}
 /* Responsive sizing for the clean packet-lab viewport. */
 @media(max-width:1050px){#view.has-sim3d .sim3d-stage{height:400px}}
 @media(max-width:680px){#view.has-sim3d .sim3d-stage{height:340px}}
+
+
+/* NetWiz 3D interaction hardening: keep the WebGL canvas interactive and
+   make CSS2D labels/HUD transparent to pointer input. */
+.nw3-scene-host{z-index:1;pointer-events:auto;overflow:hidden}
+.nw3-scene-host>canvas{position:absolute;inset:0;z-index:0;width:100%!important;height:100%!important;pointer-events:auto!important;touch-action:none}
+.nw3-scene-host>.v3-labels{position:absolute!important;inset:0!important;z-index:1;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.sim3d-stage>canvas{position:absolute;inset:0;z-index:0;pointer-events:auto!important;touch-action:none}
+.sim3d-stage>.v3-labels{position:absolute!important;inset:0!important;z-index:1;pointer-events:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.nw3-scene-compass,.nw3-scene-legend,.nw3-scene-status,.nw3-drop-hint{pointer-events:none!important}
+
+/* ===== PDF bài giảng (lp-): tải lên ở Quản lý bài giảng, đọc ở trang bài học ===== */
+.lp-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.lp-card-title{margin-bottom:4px}
+.lp-pdf-icon{position:relative;flex:none;width:42px;height:42px;border-radius:12px;background:var(--red-bg);color:var(--red);display:grid;place-items:center}
+.lp-pdf-icon svg.ic{width:20px;height:20px}
+.lp-pdf-icon small{position:absolute;right:-4px;bottom:-4px;padding:0 4px;border-radius:5px;background:var(--red);color:#fff;font-size:8px;font-weight:800;letter-spacing:.04em;line-height:14px}
+.lp-item{flex-wrap:wrap}
+.lp-item .grow b{overflow-wrap:anywhere}
+.lp-actions{margin-left:auto}
+.lp-dropzone:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.lp-status{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:12.5px;font-weight:600;overflow-wrap:anywhere}
+.lp-status svg.ic{flex:none}
+.lp-status.is-ready{border-color:var(--primary);background:var(--blue-bg);color:var(--text)}
+.lp-status.is-loading{border-color:var(--amber);background:var(--amber-bg);color:var(--text)}
+.lp-status.is-success{border-color:var(--green);background:var(--green-bg);color:var(--text)}
+.lp-status.is-error{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.lp-progress-head{justify-content:space-between}
+.lp-progress-bar{width:0}
+@media(max-width:640px){.lp-section-head{flex-direction:column}.lp-section-head .btn{width:100%;justify-content:center}.lp-actions{margin-left:0;width:100%}.lp-actions .btn{flex:1;justify-content:center}}

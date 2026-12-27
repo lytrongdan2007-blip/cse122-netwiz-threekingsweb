@@ -1080,37 +1080,15 @@ function seedData(){
     lessonsVer:LESSONS_VER
   };
 }
-/* Chuẩn hóa cấu trúc DB để bản dữ liệu cũ/thiếu trường không làm hỏng toàn ứng dụng. */
-function normalizeDbShape(db){
-  let changed=false;
-  const collections=['users','classes','lessons','assignments','questions','submissions','progress','lab'];
-  collections.forEach(key=>{
-    if(!Array.isArray(db[key])){
-      // Chỉ tạo dữ liệu mẫu cho bảng tài khoản/lớp bị thiếu; giữ nguyên mọi bảng hợp lệ.
-      if(key==='users'||key==='classes')db[key]=seedData()[key];
-      else if(key==='lessons')db[key]=buildLessons(Date.now());
-      else db[key]=[];
-      changed=true;
-    }
-  });
-  if(!Number.isFinite(Number(db.lessonsVer))){db.lessonsVer=0;changed=true}
-  return {db,changed};
-}
 const mockApi={
   delay:(ms=300)=>new Promise(r=>setTimeout(r,ms)),
   _db(){
-    let raw=null,d=null;
-    try{raw=localStorage.getItem(DB_KEY)}catch(e){return seedData()}
-    if(!raw)return recoverDb(null);
-    try{d=JSON.parse(raw)}catch(e){return recoverDb(raw)}
-    if(!d||typeof d!=='object'||Array.isArray(d))return recoverDb(raw);
-    const normalized=normalizeDbShape(d);
-    if(normalized.changed){
-      // Nếu bộ nhớ đã đầy, vẫn dùng cấu trúc đã chuẩn hóa trong phiên hiện tại;
-      // không coi lỗi ghi là dữ liệu hỏng và không reset dữ liệu người dùng.
-      try{this._save(normalized.db)}catch(e){console.warn('Không thể lưu bản vá cấu trúc DB:',e)}
-    }
-    return normalized.db;
+    try{
+      const raw=localStorage.getItem(DB_KEY);
+      if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'&&!Array.isArray(d))return d}
+      if(!raw)return recoverDb(null);
+    }catch(e){}
+    return recoverDb(localStorage.getItem(DB_KEY));
   },
   _save(db){
     try{localStorage.setItem(DB_KEY,JSON.stringify(db))}
@@ -1147,14 +1125,7 @@ function initDb(){
     db.lessonsVer=LESSONS_VER;
     localStorage.setItem(DB_KEY,JSON.stringify(db));
   }
-  if(db.users){
-    let usersChanged=false;
-    db.users.forEach(u=>{
-      if(!u.password){u.password='123456';usersChanged=true}
-      if(!u.status){u.status='active';usersChanged=true}
-    });
-    if(usersChanged)localStorage.setItem(DB_KEY,JSON.stringify(db));
-  }
+  if(db.users&&db.users.some(u=>!u.password)){db.users.forEach(u=>{if(!u.password)u.password='123456'});localStorage.setItem(DB_KEY,JSON.stringify(db))}
   if(!db.classes){
     const teachers=(db.users||[]).filter(u=>u.role==='teacher');
     const now=Date.now();
@@ -1165,32 +1136,24 @@ function initDb(){
     let i=0;(db.users||[]).forEach(u=>{if(u.role==='student'&&!u.classId)u.classId=db.classes[i++%db.classes.length].id});
     localStorage.setItem(DB_KEY,JSON.stringify(db));
   }
-  // Gán lớp mặc định cho tài khoản sinh viên cũ chưa có classId.
-  if(db.classes&&db.classes.length&&db.users&&db.users.some(u=>u.role==='student'&&!u.classId)){
-    let i=0;
-    db.users.forEach(u=>{if(u.role==='student'&&!u.classId)u.classId=db.classes[i++%db.classes.length].id});
-    localStorage.setItem(DB_KEY,JSON.stringify(db));
-  }
 }
-function getSession(){
-  let session=null;
-  try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY)||'null')}catch(e){session=null}
-  if(!session||!session.id)return null;
-  // Không giữ phiên của tài khoản đã bị xóa/khóa; luôn lấy vai trò mới nhất từ DB.
-  const user=(mockApi._db().users||[]).find(u=>u.id===session.id);
-  if(!user||user.status!=='active'||!['student','teacher','admin'].includes(user.role)){
-    setSession(null);
-    return null;
-  }
-  const fresh={id:user.id,name:user.name||session.name||'Người dùng',role:user.role,email:user.email||session.email||''};
-  if(session.name!==fresh.name||session.role!==fresh.role||session.email!==fresh.email){
-    try{(localStorage.getItem(SESSION_KEY)?localStorage:sessionStorage).setItem(SESSION_KEY,JSON.stringify(fresh))}catch(e){}
-  }
-  return fresh;
+/* Phiên đăng nhập chỉ sống trong bộ nhớ của lần mở trang này:
+   mở trang, F5 hay mở thẳng route đều về trang đăng nhập trước,
+   đăng nhập xong mới vào trang chính. Không khôi phục phiên cũ
+   từ localStorage/sessionStorage (xóa luôn khóa phiên bản cũ).
+   "Ghi nhớ email" chỉ lưu email để điền sẵn, không tự đăng nhập. */
+let currentSession=null;
+function getSession(){return currentSession}
+function setSession(s){
+  currentSession=s||null;
+  try{localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY)}catch(e){}
 }
-function setSession(s,remember=true){
-  localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);
-  if(s)(remember?localStorage:sessionStorage).setItem(SESSION_KEY,JSON.stringify(s));
+function rememberEmail(email){
+  const box=$('#lf-remember');
+  try{
+    if(box&&box.checked)localStorage.setItem('netwiz_last_email',email);
+    else localStorage.removeItem('netwiz_last_email');
+  }catch(e){}
 }
 
 /* ================= THEME ================= */
@@ -1321,11 +1284,11 @@ async function handleLoginSubmit(e){
   btn.disabled=true;btn.innerHTML='<span class="spinner" style="width:16px;height:16px;border-width:2px"></span> Đang đăng nhập...';
   await mockApi.delay(450);
   const restore=()=>{btn.disabled=false;btn.innerHTML='Đăng nhập '+icon('arrowR')};
-  const u=(mockApi._db().users||[]).find(x=>String(x.email||'').toLowerCase()===email.toLowerCase());
+  const u=mockApi._db().users.find(x=>x.email.toLowerCase()===email.toLowerCase());
   if(!u||u.password!==pass){loginBanner('Email hoặc mật khẩu không đúng. Thử lại hoặc dùng tài khoản demo bên cạnh.');restore();return}
   if(u.status!=='active'){loginBanner('Tài khoản đã bị khóa. Liên hệ Admin để được mở lại.');restore();return}
-  localStorage.setItem('netwiz_last_email',u.email);
-  setSession({id:u.id,name:u.name,role:u.role,email:u.email},$('#lf-remember').checked);
+  rememberEmail(u.email);
+  setSession({id:u.id,name:u.name,role:u.role,email:u.email});
   $('#lf-pass').value='';
   restore();
   toast(`Xin chào ${u.name}!`,'success');
@@ -1364,11 +1327,11 @@ function bindLoginForm(){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err.textContent='Email chưa đúng định dạng.';
       if(pass.length<6)return err.textContent='Mật khẩu cần ít nhất 6 ký tự.';
       if(pass!==confirm)return err.textContent='Hai mật khẩu không khớp.';
-      if((mockApi._db().users||[]).some(u=>String(u.email||'').toLowerCase()===email))return err.textContent='Email này đã được sử dụng.';
+      if(mockApi._db().users.some(u=>String(u.email).toLowerCase()===email))return err.textContent='Email này đã được sử dụng.';
       btn.disabled=true;
       try{
         const db=mockApi._db();const user={id:uid(),name,email,password:pass,role:'student',status:'active',classId:'',createdAt:Date.now()};db.users.push(user);mockApi._save(db);
-        setSession({id:user.id,name:user.name,role:user.role,email:user.email},true);closeModal();toast('Tạo tài khoản thành công. Chào mừng bạn đến NetWiz!','success');location.hash=HOME.student;render();
+        rememberEmail(user.email);setSession({id:user.id,name:user.name,role:user.role,email:user.email});closeModal();toast('Tạo tài khoản thành công. Chào mừng bạn đến NetWiz!','success');location.hash=HOME.student;render();
       }catch(e){btn.disabled=false;err.textContent=e.message||'Không thể tạo tài khoản.'}
     };
   };
@@ -1377,7 +1340,7 @@ async function loginAsUser(id){
   const u=await mockApi.get('users',id);
   if(!u){toast('Tài khoản không tồn tại','error');return}
   if(u.status!=='active'){toast('Tài khoản đã bị khóa, liên hệ Admin','error');return}
-  localStorage.setItem('netwiz_last_email',u.email);
+  rememberEmail(u.email);
   setSession({id:u.id,name:u.name,role:u.role,email:u.email});
   toast(`Xin chào ${u.name}!`,'success');
   location.hash=HOME[u.role];render();
@@ -3445,6 +3408,7 @@ setInterval(()=>{
 
 /* ================= INIT ================= */
 function init(){
+  setSession(null); /* mỗi lần mở/tải lại trang đều bắt đầu ở đăng nhập */
   initDb();
   if(window.__dbRecovered)setTimeout(()=>toast('Dữ liệu cục bộ bị hỏng nên đã khôi phục dữ liệu mẫu (bản sao lỗi vẫn được giữ lại).','error'),400);
   applyTheme(localStorage.getItem('netwiz_theme')||'light');

@@ -30,14 +30,23 @@ window.addEventListener('hashchange',()=>V3.dispose());
 function V3Stage(host,opts={}){
   const THREE=window.THREE;
   let w=host.clientWidth||640,h=host.clientHeight||440;
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+  // Thử lần lượt các cấu hình từ đầy đủ đến tối giản; chỉ ném lỗi khi cả ba đều thất bại.
+  let renderer=null,rendererErr=null;
+  for(const cfg of [{antialias:true,alpha:true,powerPreference:'low-power'},{antialias:false,alpha:true},{antialias:false,alpha:true,failIfMajorPerformanceCaveat:false,precision:'mediump'}]){
+    try{renderer=new THREE.WebGLRenderer(cfg);if(renderer&&renderer.getContext())break;renderer=null}catch(e){rendererErr=e;renderer=null}
+  }
+  if(!renderer)throw new Error('Không tạo được WebGL context'+(rendererErr&&rendererErr.message?': '+rendererErr.message:'.'));
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(w,h);renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.setClearColor(0x000000,0);
+  renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;background:transparent;pointer-events:auto;touch-action:none;outline:none;';
   renderer.domElement.setAttribute('role','img');
   renderer.domElement.setAttribute('aria-label',opts.label||'Mô hình 3D tương tác. Kéo để xoay, cuộn để phóng to.');
   renderer.domElement.tabIndex=0;
   host.appendChild(renderer.domElement);
-  const lr=new THREE.CSS2DRenderer();lr.setSize(w,h);lr.domElement.className='v3-labels';host.appendChild(lr.domElement);
+  const lr=new THREE.CSS2DRenderer();lr.setSize(w,h);lr.domElement.className='v3-labels';
+  lr.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:transparent;border:0;box-shadow:none;pointer-events:none;';
+  host.appendChild(lr.domElement);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(opts.fov||42,w/h,.1,300);
   const home=opts.camera||{pos:[6,4.2,8],target:[0,0,0]};
@@ -73,7 +82,7 @@ function V3Stage(host,opts={}){
       controls.dispose();
       scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});
       shadowTex.dispose();renderer.dispose();try{renderer.forceContextLoss()}catch(e){}
-      renderer.domElement.remove();lr.domElement.remove();
+      renderer.domElement.remove();lr.domElement.remove();if(host._nwStage===st)host._nwStage=null;
     }
   };
   const tick=()=>{
@@ -87,6 +96,7 @@ function V3Stage(host,opts={}){
     renderer.render(scene,camera);lr.render(scene,camera);
   };
   const resize=()=>{const nw=host.clientWidth,nh=host.clientHeight;if(!nw||!nh||(nw===w&&nh===h))return;w=nw;h=nh;renderer.setSize(w,h);lr.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
+  host._nwStage=st; /* để viewer-tools.js zoom/đặt lại góc nhìn/chụp PNG */
   const ro=new ResizeObserver(resize);ro.observe(host);
   const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(host);
   const vis=()=>{};document.addEventListener('visibilitychange',vis);

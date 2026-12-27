@@ -1,0 +1,192 @@
+/* =====================================================================
+   NetWiz Next Generation — giao diện chung + brand (giai đoạn 1-2, 8)
+   Nạp sau style.css. Brand: Navy #14213D · Orange #FCA311 ·
+   Off-white #F8F7F4. Chỉ ghi đè biến CSS hiện có một cách có kiểm soát
+   + một số rule vỏ ngoài (sidebar/topbar/login/subnet); bố cục, logo,
+   sidebar và dashboard giữ nguyên. KHÔNG chạm CSS 3D/lab/sim, không
+   thêm transform/filter/contain lên tổ tiên canvas WebGL (glass chỉ ở
+   topbar sẵn có và thẻ đăng nhập — canvas login nằm ở .login-bg riêng).
+   Màu hex cứng trong JS 3D/lab (DEV_TYPES, auth3d, confetti) cố ý giữ.
+   ===================================================================== */
+:root{
+  --ng-navy:#14213D; --ng-navy-2:#24365E; --ng-navy-3:#31497C;
+  --ng-orange:#FCA311; --ng-orange-deep:#D97706; --ng-offwhite:#F8F7F4;
+  --bg:#F7F9FC; --bg2:#E9EEF6; --surface:#FFFFFF; --surface2:#F2F6FB;
+  --overlay:rgba(20,33,61,.52);
+  --border:#E2E8F2; --border2:#C7D2E4;
+  --text:#14213D; --muted:#44526C; --faint:#66758F;
+  --primary:#1D5BD8; --primary-deep:#1748AC; --cyan:#0E7490; --violet:#6D4AC8;
+  --green:#067A5B; --amber:#C2660A; --red:#C62828; --pink:#C2185B;
+  --green-bg:#E4F4EE; --amber-bg:#FDF0DA; --red-bg:#FBE9E9;
+  --blue-bg:#E7EFFF; --violet-bg:#EFEAFB; --cyan-bg:#E0F1F5;
+  --grad:linear-gradient(135deg,#2F6BFF 0%,#0E9BB8 100%);
+  --grad-soft:linear-gradient(135deg,#EAF1FF,#E6F7FA);
+  --shadow:0 1px 2px rgba(20,33,61,.05),0 6px 20px -6px rgba(20,33,61,.10);
+  --shadow-lg:0 12px 40px -8px rgba(20,33,61,.22);
+}
+[data-theme="dark"]{
+  --bg:#141D31; --bg2:#18243C; --surface:#1C2947; --surface2:#233356;
+  --overlay:rgba(4,8,18,.72);
+  --border:#24365E; --border2:#31497C;
+  --text:#F8F7F4; --muted:#AEBBD6; --faint:#7C8CAB;
+  --primary:#A9C1F0; --primary-deep:#8FADE6; --cyan:#38BDD8; --violet:#B49AF5;
+  --green:#3ECF9E; --amber:#FCA311; --red:#F28080; --pink:#F27DB0;
+  --green-bg:#0F2C24; --amber-bg:#37290C; --red-bg:#3A1A1A;
+  --blue-bg:#1D2F57; --violet-bg:#28204A; --cyan-bg:#10303C;
+  --grad:linear-gradient(135deg,#24365E 0%,#31497C 100%);
+  --grad-soft:linear-gradient(135deg,#1D2F57,#2A2A44);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.5);
+  --shadow-lg:0 16px 48px -8px rgba(0,0,0,.6);
+}
+
+/* ---------- Điểm nhấn brand, không đổi bố cục ---------- */
+.btn-primary{box-shadow:0 4px 14px -4px rgba(20,33,61,.55)}
+.btn-primary:hover{box-shadow:0 6px 20px -4px rgba(20,33,61,.6)}
+.brand-logo,.login-logo{box-shadow:0 4px 12px -3px rgba(20,33,61,.5),inset 0 -3px 0 var(--ng-orange)}
+.brand-name em,.login-hero h1 em{background:none;-webkit-text-fill-color:var(--ng-orange-deep);color:var(--ng-orange-deep)}
+[data-theme="dark"] .brand-name em,[data-theme="dark"] .login-hero h1 em{-webkit-text-fill-color:var(--ng-orange);color:var(--ng-orange)}
+.nav-item.active{box-shadow:inset 3px 0 0 var(--ng-orange),0 5px 16px -5px rgba(20,33,61,.5)}
+.nav-item:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--ng-orange);outline-offset:2px}
+.card-title svg.ic{color:var(--ng-orange-deep)}
+[data-theme="dark"] .card-title svg.ic{color:var(--ng-orange)}
+.page-head h2{letter-spacing:-.4px}
+.progress>div{background:linear-gradient(90deg,var(--ng-navy-2),var(--ng-orange))}
+[data-theme="dark"] .progress>div{background:linear-gradient(90deg,var(--ng-navy-3),var(--ng-orange))}
+::selection{background:var(--ng-orange);color:var(--ng-navy)}
+input:focus,select:focus,textarea:focus{border-color:var(--ng-navy-3)}
+[data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{border-color:var(--ng-orange)}
+
+/* ---------- Trang trắng chủ đạo (2026-12-21) ----------
+   Trước đây --primary/--grad là navy #14213D nên nút, mục đang chọn,
+   logo và hero đều thành mảng gần đen; cam sâu #B97A06 + nền be ấm
+   đọc thành nâu. Nay: nền trắng lạnh, thẻ trắng, chữ navy, xanh tươi
+   cho tương tác, cam #FCA311 chỉ điểm nhấn nút chính/active. */
+.btn-primary{background:linear-gradient(135deg,#FDBA2D,var(--ng-orange));color:var(--ng-navy);font-weight:700;box-shadow:0 4px 14px -4px rgba(252,163,17,.65)}
+.btn-primary:hover{filter:brightness(1.05);box-shadow:0 6px 20px -4px rgba(252,163,17,.75)}
+[data-theme="light"] .nav-item.active{background:#FFF1D4;color:var(--ng-navy);box-shadow:inset 3px 0 0 var(--ng-orange)}
+[data-theme="light"] .nav-item.active svg.ic{color:#C2660A}
+[data-theme="dark"] .nav-item.active{background:rgba(252,163,17,.18);color:#FFFFFF;box-shadow:inset 3px 0 0 var(--ng-orange)}
+[data-theme="dark"] .nav-item.active svg.ic{color:var(--ng-orange)}
+.brand-name em,.login-hero h1 em{-webkit-text-fill-color:#E8890C;color:#E8890C}
+[data-theme="light"] .sidebar,[data-theme="light"] .topbar{background:#FFFFFF}
+[data-theme="light"] .card{box-shadow:0 1px 2px rgba(20,33,61,.04),0 8px 24px -12px rgba(20,33,61,.10)}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{background:#FFFFFF}
+[data-theme="light"] #login-screen{background:#FFFFFF}
+[data-theme="light"] .login-form-card{background:#FFFFFF}
+
+/* Hero dashboard: thẻ trắng sáng thay mảng navy đen (chỉ theme sáng) */
+.hero{background:linear-gradient(120deg,#24365E 0%,#2B4A8F 68%,#1D5BD8 100%)}
+.hero .btn-white{color:#14213D}
+[data-theme="light"] .hero{color:var(--ng-navy);border:1px solid #DCE6F7;box-shadow:0 10px 34px -16px rgba(29,91,216,.28);
+  background:radial-gradient(420px 220px at 96% -30px,rgba(252,163,17,.20),transparent 65%),
+             radial-gradient(480px 260px at 4% 115%,rgba(47,107,255,.13),transparent 65%),
+             linear-gradient(120deg,#FFFFFF 0%,#EFF5FF 100%)}
+[data-theme="light"] .hero::before{background-image:linear-gradient(rgba(29,91,216,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(29,91,216,.07) 1px,transparent 1px)}
+[data-theme="light"] .hero p{color:var(--muted);opacity:1}
+[data-theme="light"] .hero-pill{background:#FFFFFF;border:1px solid #D5E0F2;color:var(--ng-navy);backdrop-filter:none;box-shadow:0 2px 8px -4px rgba(20,33,61,.14)}
+[data-theme="light"] .hero-pill svg.ic{color:#E8890C}
+[data-theme="light"] .hero-xp .bar{background:#DCE6F7}
+[data-theme="light"] .hero-xp .bar>div{background:linear-gradient(90deg,#2F6BFF,var(--ng-orange))}
+[data-theme="light"] .hero-xp small{color:var(--muted)}
+[data-theme="light"] .hero .btn-white{background:linear-gradient(135deg,#FDBA2D,var(--ng-orange));color:var(--ng-navy);font-weight:700;box-shadow:0 6px 18px -6px rgba(252,163,17,.8)}
+[data-theme="light"] .hero .btn-glass{background:#FFFFFF;color:var(--ng-navy);border:1px solid #C7D2E4}
+[data-theme="light"] .hero .btn-glass:hover{border-color:#2F6BFF;color:#1D5BD8;background:#EAF1FF}
+[data-theme="light"] .hero svg.art path{stroke:#A9C2EA}
+[data-theme="light"] .hero svg.art .pulse-node{fill:#2F6BFF}
+[data-theme="light"] .hero svg.art circle[r="4"]{fill:#FCA311}
+
+/* ---------- Sidebar thu gọn/mở rộng (chỉ desktop) ---------- */
+.sidebar{transition:transform .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1)}
+.main{transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+.ng-side-toggle{flex:none}
+@media (max-width:900px){.ng-side-toggle{display:none}}
+@media (min-width:901px){
+  body.ng-collapsed{--sidebar-w:78px}
+  body.ng-collapsed .sidebar .brand{justify-content:center;padding:18px 10px}
+  body.ng-collapsed .sidebar .brand>div:not(.brand-logo){display:none}
+  body.ng-collapsed .nav{padding:14px 10px}
+  body.ng-collapsed .nav-label{display:none}
+  body.ng-collapsed .nav-item{justify-content:center;gap:0;padding:11px 0}
+  body.ng-collapsed .nav-item span{display:none}
+  body.ng-collapsed .sidebar-foot{padding:12px 10px}
+  body.ng-collapsed .role-chip{justify-content:center;padding:8px 4px;margin-bottom:0}
+  body.ng-collapsed .role-chip>div:not(.avatar){display:none}
+  body.ng-collapsed #btn-reset-side{display:none}
+}
+
+/* ---------- Sidebar: nhóm mở/thu (trắng/xanh, cam chỉ điểm nhấn) ---------- */
+.ng-nav-group{margin-bottom:2px}
+.ng-nav-group-head{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px 5px;
+  background:none;border:none;cursor:pointer;text-align:left;font:inherit;
+  font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--faint)}
+.ng-nav-group-head:hover{color:var(--primary)}
+.ng-nav-group-head.is-current{color:var(--ng-navy)}
+[data-theme="dark"] .ng-nav-group-head.is-current{color:#FFFFFF}
+.ng-nav-group-head.is-current .ng-nav-group-name{box-shadow:inset 0 -2px 0 var(--ng-orange)}
+.ng-nav-group-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ng-nav-group-count{flex:none;min-width:20px;text-align:center;padding:1px 6px;border-radius:99px;
+  background:var(--blue-bg);color:var(--primary);font-size:10.5px;font-weight:800;letter-spacing:0}
+.ng-nav-group-chev{flex:none;width:14px;height:14px;transition:transform .18s ease}
+.ng-nav-group-head[aria-expanded="false"] .ng-nav-group-chev{transform:rotate(-90deg)}
+.ng-nav-group-items{padding-bottom:4px}
+.ng-nav-group-items[hidden]{display:none}
+@media (min-width:901px){
+  /* Thu gọn icon: bỏ qua đóng/mở nhóm — mọi icon vẫn bấm được,
+     chỉ còn vạch ngăn cách mờ giữa các nhóm. */
+  body.ng-collapsed .ng-nav-group-head{display:none}
+  body.ng-collapsed .ng-nav-group-items[hidden]{display:block}
+  body.ng-collapsed .ng-nav-group+.ng-nav-group{border-top:1px solid var(--border);
+    margin-top:8px;padding-top:8px}
+}
+@media (prefers-reduced-motion:reduce){.ng-nav-group-chev{transition:none}}
+
+/* ---------- Đăng nhập: thẻ form nổi bật + minh họa mạng ---------- */
+.login-form-card{
+  background:color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:3px solid var(--ng-orange);box-shadow:var(--shadow-lg);
+}
+.login-banner.show{border-left:4px solid var(--red)}
+.ng-net{max-width:560px;margin:18px auto 0;color:var(--ng-navy-2)}
+[data-theme="dark"] .ng-net{color:#A9C1F0}
+.ng-net svg{width:100%;height:auto;display:block}
+.ng-net-link{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:5 5;opacity:.45;animation:ngDash 1.6s linear infinite}
+@keyframes ngDash{to{stroke-dashoffset:-10}}
+.ng-net-node circle{fill:var(--surface);stroke:currentColor;stroke-width:1.6}
+.ng-net-node g{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ng-net-node text{fill:var(--muted);font-size:10.5px;font-weight:700;text-anchor:middle;font-family:'Inter',system-ui,sans-serif}
+.ng-net-packet{fill:var(--ng-orange)}
+.ng-net-packet-b{fill:var(--cyan)}
+
+/* ---------- Subnet Calculator (giai đoạn 8) ---------- */
+.ng-req{color:var(--red)}
+.ng-pfx-row{display:flex;align-items:center;gap:10px}
+.ng-pfx-slash{font-weight:800;color:var(--muted)}
+.ng-pfx-row #sn-pfx{width:84px;flex:none}
+.ng-pfx-row #sn-range{flex:1;min-width:0;accent-color:var(--ng-orange)}
+.ng-sn-actions{display:flex;gap:8px}
+.ng-sn-actions .btn-primary{flex:1;justify-content:center}
+.ng-sn-chips{padding:0}
+.ng-sn-title{color:var(--ng-orange-deep)}
+[data-theme="dark"] .ng-sn-title{color:var(--ng-orange)}
+.ng-sn-copy{margin-left:auto}
+.ng-sn-note{margin-top:12px;color:var(--muted);display:flex;gap:7px;align-items:flex-start}
+.ng-sn-note svg.ic{color:var(--amber);flex:none;margin-top:2px}
+.subnet-item .ng-v-net{color:var(--ng-navy-2)}
+[data-theme="dark"] .subnet-item .ng-v-net{color:#A9C1F0}
+.subnet-item .ng-v-bc{color:var(--pink)}
+.subnet-item .ng-v-host{color:var(--green);font-size:13.5px}
+.subnet-item .ng-v-num{color:var(--amber)}
+.subnet-item .ng-v-sm{font-size:13.5px}
+.ng-copy-ta{position:fixed;left:-9999px;top:0;opacity:0}
+@media (max-width:640px){
+  .ng-sn-copy{margin-left:0}
+  .card-title{flex-wrap:wrap}
+}
+
+/* ---------- Giảm chuyển động ---------- */
+@media (prefers-reduced-motion:reduce){
+  .ng-net-link{animation:none}
+  .sidebar,.main{transition:none}
+  .login-form-card{transition:none}
+}
