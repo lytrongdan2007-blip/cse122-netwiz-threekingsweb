@@ -1,100 +1,135 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="NetWiz — nền tảng hỗ trợ học tập môn Mạng máy tính: mô phỏng gói tin, vẽ sơ đồ tô pô, flashcard giao thức và bài tập thực hành.">
-  <title>NetWiz — Học Mạng máy tính</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetWiz — Học Mạng Máy Tính</title>
+<meta name="description" content="NetWiz — nền tảng học Mạng máy tính: bài giảng OSI/TCP-IP, subnetting, định tuyến, TCP/UDP, DNS/HTTP; lab tô pô, mô phỏng gói tin, flashcard, quiz và bảng xếp hạng.">
+<meta name="theme-color" content="#2563eb">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NetWiz — Học Mạng Máy Tính">
+<meta property="og:description" content="Học Mạng máy tính qua bài giảng chi tiết, lab, mô phỏng, flashcard và quiz.">
+<meta property="og:locale" content="vi_VN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/student.css">
+<link rel="stylesheet" href="css/responsive.css">
+
 </head>
 <body>
-  <header id="site-header"></header>
 
-  <main class="container">
-    <section class="hero">
-      <span class="badge">Môn Mạng máy tính</span>
-      <h1>Học mạng bằng cách nhìn thấy gói tin chạy</h1>
-      <p class="lead">
-        NetWiz giúp bạn hiểu môn Mạng máy tính qua mô phỏng trực quan: xem gói tin
-        đi qua 4 tầng TCP/IP, tự vẽ sơ đồ tô pô, theo dõi hành trình gói tin từ máy
-        này sang máy khác và ghi nhớ cổng giao thức bằng flashcard.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="visitor-packet-preview.html">Xem mô phỏng mẫu</a>
-        <a class="btn btn-outline" href="login.html">Đăng nhập</a>
-      </div>
-    </section>
-
-    <h2>Khám phá NetWiz</h2>
-    <div class="card-grid">
-      <a class="card" href="student-topology-editor.html">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="9" r="5" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="37" r="5" stroke="currentColor" stroke-width="2.5"/><circle cx="39" cy="37" r="5" stroke="currentColor" stroke-width="2.5"/><path d="M24 14 L11 33 M24 14 L37 33 M14 37 L34 37" stroke="currentColor" stroke-width="2.5"/></svg>
-        </div>
-        <h3>Vẽ sơ đồ tô pô</h3>
-        <p>Thêm PC, Switch, Router, Hub lên khung vẽ, kéo thả và nối dây để dựng mạng của riêng bạn.</p>
-      </a>
-
-      <a class="card" href="student-packet-sim.html">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="4" y="16" width="14" height="14" rx="3" stroke="currentColor" stroke-width="2.5"/><rect x="30" y="16" width="14" height="14" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M18 23 L30 23 M26 18 L31 23 L26 28" stroke="currentColor" stroke-width="2.5"/></svg>
-        </div>
-        <h3>Mô phỏng luồng gói tin</h3>
-        <p>Theo dõi gói tin từ Máy A qua Switch, Router tới Máy B: đóng gói, ARP, định tuyến, tháo gói.</p>
-      </a>
-
-      <a class="card" href="student-protocol-flashcards.html">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="26" height="30" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M15 6 L37 6 A4 4 0 0 1 41 10 L41 32" stroke="currentColor" stroke-width="2.5"/><path d="M14 22 L26 22 M14 29 L22 29" stroke="currentColor" stroke-width="2.5"/></svg>
-        </div>
-        <h3>Flashcard giao thức</h3>
-        <p>Lật thẻ ghi nhớ số cổng HTTP, HTTPS, DNS, SSH… và đánh dấu những thẻ bạn đã thuộc.</p>
-      </a>
-
-      <a class="card" href="visitor-topic-feedback.html">
-        <div class="card-icon" aria-hidden="true">
-          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><path d="M8 10 h32 v22 H22 l-9 8 v-8 H8 z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 18 h18 M15 25 h12" stroke="currentColor" stroke-width="2.5"/></svg>
-        </div>
-        <h3>Góp ý chủ đề</h3>
-        <p>Bạn muốn NetWiz bổ sung bài học nào? Gửi chủ đề bạn quan tâm để nhóm ưu tiên phát triển.</p>
-      </a>
+<a class="skip-link" href="#view" onclick="document.getElementById('view').focus()">Bỏ qua điều hướng, tới nội dung chính</a>
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-grid-lines"></div>
+  <div class="login-inner">
+    <div class="login-hero">
+      <div class="login-logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+      <h1>Net<em>Wiz</em></h1>
+      <p>Nền tảng học tập Mạng máy tính — học lý thuyết OSI/TCP-IP, vẽ tô pô, mô phỏng gói tin, tính subnet và luyện quiz. Đăng nhập bằng tài khoản hoặc chọn nhanh vai trò để demo.</p>
     </div>
-
-    <h2>Bạn sẽ học được gì?</h2>
-    <div class="card-grid">
-      <article class="card">
-        <h3>Mô hình TCP/IP &amp; OSI</h3>
-        <p>Hiểu vai trò từng tầng và cách dữ liệu được đóng gói, tháo gói khi truyền qua mạng.</p>
-      </article>
-      <article class="card">
-        <h3>Thiết bị &amp; tô pô mạng</h3>
-        <p>Phân biệt PC, Hub, Switch, Router và cách chúng kết nối thành một mạng hoàn chỉnh.</p>
-      </article>
-      <article class="card">
-        <h3>Địa chỉ IP &amp; định tuyến</h3>
-        <p>Nắm cách ARP tìm địa chỉ MAC và Router chọn đường đưa gói tin tới mạng đích.</p>
-      </article>
-      <article class="card">
-        <h3>Giao thức &amp; cổng dịch vụ</h3>
-        <p>Thuộc lòng các cổng phổ biến: HTTP 80, HTTPS 443, DNS 53, SSH 22 và nhiều hơn nữa.</p>
-      </article>
-    </div>
-
-    <section class="card">
-      <h2 style="margin-top:0">Dành cho sinh viên &amp; giảng viên</h2>
-      <p class="muted">
-        Đăng nhập để vào khu vực học tập: sinh viên làm bài tập, xem tiến độ; giảng viên
-        quản lý lớp, tạo bài tập và chấm điểm. Chưa có tài khoản? Hãy xem trước
-        <a href="visitor-packet-preview.html">mô phỏng mẫu 4 tầng TCP/IP</a> dành cho khách.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="login.html">Đăng nhập NetWiz</a>
-        <a class="btn btn-outline" href="visitor-topic-feedback.html">Góp ý chủ đề học</a>
+    <div class="login-main">
+      <div class="card login-form-card">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Đăng nhập</h3>
+        <p class="small text-muted">Dùng email và mật khẩu được cấp để vào hệ thống.</p>
+        <form id="login-form" novalidate>
+          <div class="field" id="lf-email-f"><label>Email</label>
+            <div class="input-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input id="lf-email" type="email" placeholder="ban@netwiz.edu.vn" autocomplete="username"></div>
+            <div class="err"></div></div>
+          <div class="field" id="lf-pass-f"><label>Mật khẩu</label>
+            <div class="input-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input id="lf-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="eye-btn" id="lf-eye" title="Ẩn / hiện mật khẩu"></button></div>
+            <div class="err"></div></div>
+          <div class="flex mb" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <label class="check"><input type="checkbox" id="lf-remember" checked> Ghi nhớ đăng nhập</label>
+            <button type="button" class="link-btn" id="lf-forgot">Quên mật khẩu?</button>
+          </div>
+          <div class="login-banner" id="lf-banner"></div>
+          <button class="btn btn-primary btn-block" id="lf-submit" type="submit">Đăng nhập <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        </form>
+        <div class="login-extra-actions"><button type="button" class="link-btn" id="lf-register">Chưa có tài khoản? Đăng ký sinh viên</button></div>
+        <div class="login-extra-actions"><a class="link-btn" href="demo-khach/index.html">Xem demo không cần đăng nhập</a></div>
+        <div class="demo-hint">💡 <b>Tài khoản demo</b> — mật khẩu chung: <span class="mono">123456</span><br>
+          Sinh viên: <span class="mono">an.nv@netwiz.edu.vn</span><br>
+          Giảng viên: <span class="mono">dung.pt@netwiz.edu.vn</span><br>
+          Admin: <span class="mono">admin@netwiz.edu.vn</span></div>
       </div>
-    </section>
-  </main>
+      <div class="login-right">
+        <div class="login-side-label">— hoặc vào nhanh theo vai trò —</div>
+        <div class="role-cards" id="role-cards"></div>
+        <div class="login-accounts">
+          <h4><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Tài khoản demo — bấm để đăng nhập nhanh</h4>
+          <div class="acc-chips" id="acc-chips"></div>
+        </div>
+      </div>
+    </div>
+    <div class="login-foot">
+      <button class="btn btn-ghost btn-sm" id="login-theme"></button>
+      <button class="btn btn-danger btn-sm" id="login-reset">Reset dữ liệu demo</button>
+    </div>
+  </div>
+</div>
 
-  <footer id="site-footer"></footer>
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <div id="sidebar-overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+      <div><div class="brand-name">Net<em>Wiz</em></div><div class="brand-sub">Computer Networks</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <div class="role-chip">
+        <div class="avatar" id="foot-avatar">?</div>
+        <div style="min-width:0"><b id="foot-name" style="font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><span class="small text-muted" id="foot-role"></span></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block" id="btn-reset-side">Reset dữ liệu demo</button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-ghost btn-icon" id="hamburger" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="topbar-title" id="topbar-title"></div>
+      <select class="role-select" id="role-switch" title="Chuyển vai trò nhanh">
+        <option value="student">Sinh viên</option>
+        <option value="teacher">Giảng viên</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button class="btn btn-ghost btn-icon" id="btn-theme" title="Chế độ sáng / tối"></button>
+      <button class="btn btn-ghost btn-sm hide-sm" id="btn-logout"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Đăng xuất</button>
+      <button class="btn btn-ghost btn-icon" id="btn-logout-sm" title="Đăng xuất" style="display:none"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script src="js/vendor/purify.min.js" defer></script>
+<script src="js/vendor/qrcode.js" defer></script>
+<script src="js/script.js" defer></script>
+<script src="js/classwork.js" defer></script>
+<script src="js/attendance.js" defer></script>
+<script src="js/exams.js" defer></script>
+<script src="js/exams-ui.js" defer></script>
+<script src="js/notify.js" defer></script>
+<script src="js/materials.js" defer></script>
+<script src="js/ui6.js" defer></script>
+<script src="js/viz3d-core.js" defer></script>
+<script src="js/viz3d-devices.js" defer></script>
+<script src="js/viz3d-topo.js" defer></script>
+<script src="js/viz3d-learn.js" defer></script>
+<script src="js/exercises.js" defer></script>
+<script src="js/student.js" defer></script>
+<script src="js/lab3d.js" defer></script>
+<script src="js/sim3d.js" defer></script>
+<script src="js/auth3d.js" defer></script>
 </body>
 </html>

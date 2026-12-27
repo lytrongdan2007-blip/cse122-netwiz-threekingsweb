@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mô phỏng luồng gói tin từ Máy A qua Switch, Router tới Máy B: đóng gói, ARP, định tuyến và tháo gói từng bước.">
+  <title>Mô phỏng luồng gói tin — NetWiz</title>
+  <link rel="stylesheet" href="css/khach.css">
+  <script src="js/khach.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <span class="badge">Khu vực sinh viên</span>
+    <h1>Hành trình gói tin: Máy A → Máy B</h1>
+    <p class="lead">
+      Máy A (<span class="mono">192.168.1.10</span>) gửi một trang web tới Máy B
+      (<span class="mono">10.0.0.20</span>) ở mạng khác. Vì khác mạng, gói tin phải
+      qua Switch rồi nhờ Router định tuyến. Bấm <strong>Bước tiếp</strong> để đi từng bước.
+    </p>
+
+    <div class="sim-track" id="sim-track" aria-label="Sơ đồ Máy A, Switch, Router và Máy B">
+      <span class="sim-packet" id="sim-packet">GÓI TIN</span>
+
+      <div class="sim-node" data-node="0">
+        <div class="node-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M18 40 h12 M24 32 v8" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <div class="node-name">Máy A</div>
+        <div class="node-ip">192.168.1.10</div>
+      </div>
+
+      <div class="sim-node" data-node="1">
+        <div class="node-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="4" y="17" width="40" height="15" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M13 27 l6-6 M19 21 l-2 4 M35 27 l-6-6 M29 21 l2 4" stroke="currentColor" stroke-width="2.2"/></svg>
+        </div>
+        <div class="node-name">Switch</div>
+        <div class="node-ip">tầng 2 · MAC</div>
+      </div>
+
+      <div class="sim-node" data-node="2">
+        <div class="node-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="2.5"/><path d="M14 19 h13 M23 14 l5 5 -5 5 M34 30 H21 M25 25 l-5 5 5 5" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>
+        </div>
+        <div class="node-name">Router</div>
+        <div class="node-ip">tầng 3 · IP</div>
+      </div>
+
+      <div class="sim-node" data-node="3">
+        <div class="node-icon">
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M18 40 h12 M24 32 v8" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <div class="node-name">Máy B</div>
+        <div class="node-ip">10.0.0.20</div>
+      </div>
+    </div>
+
+    <p class="step-progress" id="step-progress">Bước 0/7 — chưa bắt đầu</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="btn-prev" disabled>← Quay lại</button>
+      <button type="button" class="btn btn-primary" id="btn-next">Bước tiếp →</button>
+      <button type="button" class="btn btn-accent" id="btn-auto">▶ Chạy tự động</button>
+      <button type="button" class="btn btn-outline" id="btn-reset">Đặt lại</button>
+    </div>
+
+    <div class="explain-box" aria-live="polite">
+      <strong id="explain-title">Sẵn sàng gửi</strong>
+      <p id="explain-text">Bấm “Bước tiếp” hoặc “Chạy tự động” để bắt đầu hành trình của gói tin.</p>
+      <p class="mono muted" id="explain-detail"></p>
+    </div>
+
+    <h2>Tóm tắt các bước</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Bảy bước gói tin đi từ Máy A tới Máy B</caption>
+        <thead>
+          <tr><th scope="col">Bước</th><th scope="col">Nơi diễn ra</th><th scope="col">Việc xảy ra</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Máy A</td><td>Đóng gói: dữ liệu → segment TCP → packet IP</td></tr>
+          <tr><td>2</td><td>Máy A</td><td>ARP hỏi địa chỉ MAC của Router (cổng mặc định)</td></tr>
+          <tr><td>3</td><td>Máy A → Switch</td><td>Gửi frame tới Switch</td></tr>
+          <tr><td>4</td><td>Switch</td><td>Tra bảng MAC, chuyển frame ra cổng nối Router</td></tr>
+          <tr><td>5</td><td>Router</td><td>Định tuyến: tra bảng tuyến, đổi MAC đích thành MAC của Máy B</td></tr>
+          <tr><td>6</td><td>Router → Máy B</td><td>Gửi frame mới tới Máy B</td></tr>
+          <tr><td>7</td><td>Máy B</td><td>Tháo gói, dữ liệu lên ứng dụng</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    (function () {
+      "use strict";
+      /* node: vị trí gói tin (0=A, 1=Switch, 2=Router, 3=B) */
+      var steps = [
+        {
+          node: 0,
+          title: "Bước 1 — Máy A đóng gói dữ liệu",
+          text: "Ứng dụng tạo dữ liệu, TCP bọc thành segment (cổng đích 443), IP bọc thành packet với IP đích 10.0.0.20. Máy A nhận thấy đích khác mạng nên phải gửi qua Router (cổng mặc định 192.168.1.1).",
+          detail: "[IP 192.168.1.10 → 10.0.0.20 | TCP →443 | Dữ liệu]"
+        },
+        {
+          node: 0,
+          title: "Bước 2 — ARP tìm địa chỉ MAC của Router",
+          text: "Để gửi frame trong mạng LAN, Máy A cần MAC của Router. Nó phát quảng bá ARP: “Ai có IP 192.168.1.1?” và Router trả lời địa chỉ MAC của mình.",
+          detail: "ARP Request (broadcast) → ARP Reply: 192.168.1.1 = AA:BB:CC:00:00:01"
+        },
+        {
+          node: 1,
+          title: "Bước 3 — Frame đi tới Switch",
+          text: "Máy A bọc packet vào frame Ethernet với MAC đích là Router, rồi gửi qua cáp tới Switch.",
+          detail: "[MAC A → MAC Router | IP A → IP B | TCP | Dữ liệu]"
+        },
+        {
+          node: 1,
+          title: "Bước 4 — Switch chuyển frame theo MAC",
+          text: "Switch đọc MAC đích, tra bảng MAC để biết Router nối ở cổng nào, và chỉ chuyển frame ra đúng cổng đó — không phát cho mọi máy như Hub.",
+          detail: "Bảng MAC: AA:BB:CC:00:00:01 → cổng 1 (Router)"
+        },
+        {
+          node: 2,
+          title: "Bước 5 — Router định tuyến",
+          text: "Router gỡ frame, đọc IP đích 10.0.0.20, tra bảng định tuyến thấy mạng 10.0.0.0/24 nối trực tiếp. Nó giảm TTL, bọc packet vào frame mới với MAC đích là Máy B. IP nguồn/đích không đổi!",
+          detail: "[MAC Router → MAC B | IP A → IP B | TCP | Dữ liệu]"
+        },
+        {
+          node: 3,
+          title: "Bước 6 — Frame tới Máy B",
+          text: "Frame mới đi qua mạng 10.0.0.0/24 và đến đúng Máy B nhờ địa chỉ MAC đích.",
+          detail: "10.0.0.20 nhận frame, kiểm tra FCS: dữ liệu nguyên vẹn ✓"
+        },
+        {
+          node: 3,
+          title: "Bước 7 — Máy B tháo gói 🎉",
+          text: "Máy B gỡ frame, kiểm tra IP đích là mình, gỡ packet IP, TCP ghép các segment theo đúng thứ tự và giao dữ liệu cho ứng dụng. Hành trình hoàn tất!",
+          detail: "Dữ liệu gốc đã đến ứng dụng đích."
+        }
+      ];
+
+      var nodes = Array.prototype.slice.call(document.querySelectorAll(".sim-node"));
+      var packet = document.getElementById("sim-packet");
+      var progress = document.getElementById("step-progress");
+      var title = document.getElementById("explain-title");
+      var text = document.getElementById("explain-text");
+      var detail = document.getElementById("explain-detail");
+      var btnPrev = document.getElementById("btn-prev");
+      var btnNext = document.getElementById("btn-next");
+      var btnAuto = document.getElementById("btn-auto");
+      var btnReset = document.getElementById("btn-reset");
+
+      var current = -1; /* -1 = chưa bắt đầu */
+      var autoTimer = null;
+      /* Vị trí % của gói tin trên đường nối, khớp tâm 4 nút */
+      var POSITIONS = [11, 37, 63, 89];
+
+      function render() {
+        if (current < 0) {
+          nodes.forEach(function (n) { n.classList.remove("active", "done"); });
+          packet.style.left = POSITIONS[0] + "%";
+          progress.textContent = "Bước 0/" + steps.length + " — chưa bắt đầu";
+          title.textContent = "Sẵn sàng gửi";
+          text.textContent = "Bấm “Bước tiếp” hoặc “Chạy tự động” để bắt đầu hành trình của gói tin.";
+          detail.textContent = "";
+        } else {
+          var step = steps[current];
+          nodes.forEach(function (n, i) {
+            n.classList.toggle("active", i === step.node);
+            n.classList.toggle("done", i < step.node);
+          });
+          packet.style.left = POSITIONS[step.node] + "%";
+          progress.textContent = "Bước " + (current + 1) + "/" + steps.length;
+          title.textContent = step.title;
+          text.textContent = step.text;
+          detail.textContent = step.detail;
+        }
+        btnPrev.disabled = current < 0;
+        btnNext.disabled = current >= steps.length - 1;
+      }
+
+      function stopAuto() {
+        if (autoTimer !== null) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btnAuto.textContent = "▶ Chạy tự động";
+        }
+      }
+
+      btnNext.addEventListener("click", function () {
+        stopAuto();
+        if (current < steps.length - 1) current += 1;
+        render();
+      });
+
+      btnPrev.addEventListener("click", function () {
+        stopAuto();
+        if (current >= 0) current -= 1;
+        render();
+      });
+
+      btnReset.addEventListener("click", function () {
+        stopAuto();
+        current = -1;
+        render();
+      });
+
+      btnAuto.addEventListener("click", function () {
+        if (autoTimer !== null) {
+          stopAuto();
+          return;
+        }
+        if (current >= steps.length - 1) current = -1;
+        btnAuto.textContent = "⏸ Tạm dừng";
+        var interval = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2400;
+        autoTimer = setInterval(function () {
+          current += 1;
+          render();
+          if (current >= steps.length - 1) stopAuto();
+        }, interval);
+        current += 1;
+        render();
+        if (current >= steps.length - 1) stopAuto();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

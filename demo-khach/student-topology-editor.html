@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vẽ sơ đồ tô pô mạng trên NetWiz: thêm PC, Switch, Router, Hub, kéo thả, nối dây và lưu sơ đồ trên trình duyệt.">
+  <title>Vẽ sơ đồ tô pô — NetWiz</title>
+  <link rel="stylesheet" href="css/khach.css">
+  <script src="js/khach.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <span class="badge">Khu vực sinh viên</span>
+    <h1>Vẽ sơ đồ tô pô mạng</h1>
+    <p class="lead">
+      Bấm nút để thêm thiết bị, <strong>kéo</strong> để di chuyển. Bấm chọn một thiết bị
+      rồi bấm thiết bị thứ hai để <strong>nối dây</strong> (bấm lại vào dây nối để gỡ).
+      Sơ đồ được lưu tự động trên trình duyệt của bạn.
+    </p>
+
+    <div class="topology-toolbar" role="toolbar" aria-label="Thêm thiết bị">
+      <button type="button" class="btn btn-outline" data-add="pc">＋ Thêm PC</button>
+      <button type="button" class="btn btn-outline" data-add="switch">＋ Thêm Switch</button>
+      <button type="button" class="btn btn-outline" data-add="router">＋ Thêm Router</button>
+      <button type="button" class="btn btn-outline" data-add="hub">＋ Thêm Hub</button>
+      <button type="button" class="btn btn-danger" id="btn-delete" disabled>Xóa thiết bị đang chọn</button>
+      <button type="button" class="btn btn-outline" id="btn-clear">Xóa toàn bộ</button>
+      <button type="button" class="btn btn-accent" id="btn-sample">Tạo mạng mẫu</button>
+    </div>
+
+    <p class="muted" id="topology-status" aria-live="polite"></p>
+
+    <div class="topology-canvas" id="canvas" aria-label="Khung vẽ sơ đồ tô pô">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <p class="canvas-empty" id="canvas-empty">
+        Khung vẽ đang trống.<br>Hãy bấm “Thêm PC”, “Thêm Switch”… hoặc “Tạo mạng mẫu” để bắt đầu.
+      </p>
+    </div>
+
+    <h2>Thiết bị trong sơ đồ</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Danh sách thiết bị và số dây nối của từng thiết bị</caption>
+        <thead>
+          <tr><th scope="col">Tên thiết bị</th><th scope="col">Loại</th><th scope="col">Số dây nối</th><th scope="col">Vai trò</th></tr>
+        </thead>
+        <tbody id="device-table-body">
+          <tr><td colspan="4" class="muted">Chưa có thiết bị nào.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    (function () {
+      "use strict";
+      var KEY = "netwiz-topology";
+
+      var DEVICE_TYPES = {
+        pc: {
+          label: "PC",
+          role: "Máy trạm của người dùng, gửi và nhận dữ liệu.",
+          icon: '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M18 40 h12 M24 32 v8" stroke="currentColor" stroke-width="2.5"/></svg>'
+        },
+        switch: {
+          label: "Switch",
+          role: "Chuyển frame theo địa chỉ MAC trong cùng mạng LAN.",
+          icon: '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="4" y="17" width="40" height="15" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M13 27 l6-6 M19 21 l-2 4 M35 27 l-6-6 M29 21 l2 4" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="24.5" r="1.6" fill="currentColor"/><circle cx="38" cy="24.5" r="1.6" fill="currentColor"/></svg>'
+        },
+        router: {
+          label: "Router",
+          role: "Định tuyến gói tin giữa các mạng khác nhau theo địa chỉ IP.",
+          icon: '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="2.5"/><path d="M14 19 h13 M23 14 l5 5 -5 5 M34 30 H21 M25 25 l-5 5 5 5" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>'
+        },
+        hub: {
+          label: "Hub",
+          role: "Phát tín hiệu tới mọi cổng, không phân biệt đích (công nghệ cũ).",
+          icon: '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="18" width="38" height="13" rx="3" stroke="currentColor" stroke-width="2.5"/><circle cx="13" cy="24.5" r="2" fill="currentColor"/><circle cx="21" cy="24.5" r="2" fill="currentColor"/><circle cx="29" cy="24.5" r="2" fill="currentColor"/><circle cx="37" cy="24.5" r="2" fill="currentColor"/></svg>'
+        }
+      };
+
+      var canvas = document.getElementById("canvas");
+      var wiresSvg = document.getElementById("wires");
+      var emptyEl = document.getElementById("canvas-empty");
+      var statusEl = document.getElementById("topology-status");
+      var deleteBtn = document.getElementById("btn-delete");
+      var tableBody = document.getElementById("device-table-body");
+
+      var state = window.mockApi.get(KEY, null);
+      if (!state || !Array.isArray(state.devices) || !Array.isArray(state.links)) {
+        state = { devices: [], links: [], counters: {} };
+      }
+      var selectedId = null;
+
+      function save() {
+        window.mockApi.set(KEY, state);
+      }
+
+      function findDevice(id) {
+        return state.devices.filter(function (d) { return d.id === id; })[0] || null;
+      }
+
+      function linkExists(a, b) {
+        return state.links.some(function (link) {
+          return (link.a === a && link.b === b) || (link.a === b && link.b === a);
+        });
+      }
+
+      function setStatus(text) {
+        statusEl.textContent = text;
+      }
+
+      function render() {
+        /* Xóa các thiết bị cũ, giữ lại svg dây và dòng trống */
+        Array.prototype.slice.call(canvas.querySelectorAll(".device")).forEach(function (el) {
+          el.remove();
+        });
+        emptyEl.hidden = state.devices.length > 0;
+
+        state.devices.forEach(function (device) {
+          var el = document.createElement("button");
+          el.type = "button";
+          el.className = "device" + (device.id === selectedId ? " selected" : "");
+          el.dataset.id = device.id;
+          el.style.left = device.x + "%";
+          el.style.top = device.y + "%";
+          el.setAttribute("aria-label", device.name + " (" + DEVICE_TYPES[device.type].label + "). Bấm để chọn, kéo để di chuyển.");
+          el.setAttribute("aria-pressed", String(device.id === selectedId));
+          el.innerHTML =
+            '<span class="device-icon">' + DEVICE_TYPES[device.type].icon + "</span>" +
+            '<span class="device-name"></span>';
+          el.querySelector(".device-name").textContent = device.name;
+          canvas.appendChild(el);
+        });
+
+        drawWires();
+        renderTable();
+        deleteBtn.disabled = !selectedId;
+      }
+
+      function drawWires() {
+        var rect = canvas.getBoundingClientRect();
+        wiresSvg.setAttribute("viewBox", "0 0 " + rect.width + " " + rect.height);
+        wiresSvg.innerHTML = state.links.map(function (link) {
+          var a = findDevice(link.a);
+          var b = findDevice(link.b);
+          if (!a || !b) return "";
+          return '<line x1="' + (a.x / 100 * rect.width) + '" y1="' + (a.y / 100 * rect.height) +
+                 '" x2="' + (b.x / 100 * rect.width) + '" y2="' + (b.y / 100 * rect.height) + '"/>';
+        }).join("");
+      }
+
+      function renderTable() {
+        if (state.devices.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="4" class="muted">Chưa có thiết bị nào.</td></tr>';
+          return;
+        }
+        tableBody.innerHTML = state.devices.map(function (device) {
+          var count = state.links.filter(function (link) {
+            return link.a === device.id || link.b === device.id;
+          }).length;
+          var info = DEVICE_TYPES[device.type];
+          return "<tr><td></td><td>" + info.label + "</td><td>" + count + "</td><td>" + info.role + "</td></tr>";
+        }).join("");
+        /* Gán tên bằng textContent để tránh chèn HTML */
+        Array.prototype.forEach.call(tableBody.rows, function (row, i) {
+          row.cells[0].textContent = state.devices[i].name;
+        });
+      }
+
+      function addDevice(type) {
+        state.counters[type] = (state.counters[type] || 0) + 1;
+        var n = state.devices.length;
+        var device = {
+          id: "dev-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type: type,
+          name: DEVICE_TYPES[type].label + "-" + state.counters[type],
+          x: 18 + (n % 4) * 21,
+          y: 24 + Math.floor(n / 4) % 3 * 26
+        };
+        state.devices.push(device);
+        selectedId = device.id;
+        save();
+        render();
+        setStatus("Đã thêm " + device.name + ". Bấm một thiết bị khác để nối dây, hoặc kéo để di chuyển.");
+      }
+
+      function toggleLink(aId, bId) {
+        if (linkExists(aId, bId)) {
+          state.links = state.links.filter(function (link) {
+            return !((link.a === aId && link.b === bId) || (link.a === bId && link.b === aId));
+          });
+          setStatus("Đã gỡ dây nối giữa " + findDevice(aId).name + " và " + findDevice(bId).name + ".");
+        } else {
+          state.links.push({ a: aId, b: bId });
+          setStatus("Đã nối dây " + findDevice(aId).name + " ↔ " + findDevice(bId).name + ".");
+        }
+        save();
+      }
+
+      /* ----- Kéo thả + chọn/nối dây bằng Pointer Events ----- */
+      var drag = null;
+
+      canvas.addEventListener("pointerdown", function (event) {
+        var el = event.target.closest(".device");
+        if (!el) {
+          selectedId = null;
+          render();
+          setStatus("");
+          return;
+        }
+        var device = findDevice(el.dataset.id);
+        if (!device) return;
+        drag = {
+          id: device.id,
+          startX: event.clientX,
+          startY: event.clientY,
+          moved: false
+        };
+        el.setPointerCapture(event.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", function (event) {
+        if (!drag) return;
+        if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 5) {
+          drag.moved = true;
+        }
+        if (!drag.moved) return;
+        var rect = canvas.getBoundingClientRect();
+        var device = findDevice(drag.id);
+        device.x = Math.min(94, Math.max(6, (event.clientX - rect.left) / rect.width * 100));
+        device.y = Math.min(92, Math.max(10, (event.clientY - rect.top) / rect.height * 100));
+        var el = canvas.querySelector('[data-id="' + drag.id + '"]');
+        if (el) {
+          el.style.left = device.x + "%";
+          el.style.top = device.y + "%";
+        }
+        drawWires();
+      });
+
+      canvas.addEventListener("pointerup", function () {
+        if (!drag) return;
+        var wasDrag = drag.moved;
+        var clickedId = drag.id;
+        drag = null;
+        if (wasDrag) {
+          selectedId = clickedId;
+          save();
+          render();
+          return;
+        }
+        /* Bấm (không kéo): chọn hoặc nối dây */
+        if (selectedId && selectedId !== clickedId) {
+          toggleLink(selectedId, clickedId);
+          selectedId = clickedId;
+        } else {
+          selectedId = selectedId === clickedId ? null : clickedId;
+          setStatus(selectedId
+            ? "Đang chọn " + findDevice(clickedId).name + ". Bấm thiết bị khác để nối/gỡ dây."
+            : "");
+        }
+        render();
+      });
+
+      /* ----- Nút công cụ ----- */
+      document.querySelectorAll("[data-add]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          addDevice(button.getAttribute("data-add"));
+        });
+      });
+
+      deleteBtn.addEventListener("click", function () {
+        if (!selectedId) return;
+        var device = findDevice(selectedId);
+        state.devices = state.devices.filter(function (d) { return d.id !== selectedId; });
+        state.links = state.links.filter(function (link) {
+          return link.a !== selectedId && link.b !== selectedId;
+        });
+        selectedId = null;
+        save();
+        render();
+        setStatus("Đã xóa " + (device ? device.name : "thiết bị") + " cùng các dây nối của nó.");
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        state = { devices: [], links: [], counters: {} };
+        selectedId = null;
+        save();
+        render();
+        setStatus("Đã xóa toàn bộ sơ đồ.");
+      });
+
+      document.getElementById("btn-sample").addEventListener("click", function () {
+        state = {
+          counters: { pc: 3, switch: 1, router: 1, hub: 0 },
+          devices: [
+            { id: "sample-router", type: "router", name: "Router-1", x: 50, y: 18 },
+            { id: "sample-switch", type: "switch", name: "Switch-1", x: 50, y: 48 },
+            { id: "sample-pc1", type: "pc", name: "PC-1", x: 18, y: 80 },
+            { id: "sample-pc2", type: "pc", name: "PC-2", x: 50, y: 80 },
+            { id: "sample-pc3", type: "pc", name: "PC-3", x: 82, y: 80 }
+          ],
+          links: [
+            { a: "sample-router", b: "sample-switch" },
+            { a: "sample-switch", b: "sample-pc1" },
+            { a: "sample-switch", b: "sample-pc2" },
+            { a: "sample-switch", b: "sample-pc3" }
+          ]
+        };
+        selectedId = null;
+        save();
+        render();
+        setStatus("Đã tạo mạng mẫu: 3 PC nối vào Switch, Switch nối lên Router. Hãy kéo thử các thiết bị!");
+      });
+
+      window.addEventListener("resize", drawWires);
+      render();
+      if (state.devices.length > 0) {
+        setStatus("Đã tải lại sơ đồ bạn vẽ lần trước (" + state.devices.length + " thiết bị, " + state.links.length + " dây nối).");
+      }
+    })();
+  </script>
+</body>
+</html>
