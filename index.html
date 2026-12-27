@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NetWiz — nền tảng hỗ trợ học tập môn Mạng máy tính: mô phỏng gói tin, vẽ sơ đồ tô pô, flashcard giao thức và bài tập thực hành.">
+  <title>NetWiz — Học Mạng máy tính</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Môn Mạng máy tính</span>
+      <h1>Học mạng bằng cách nhìn thấy gói tin chạy</h1>
+      <p class="lead">
+        NetWiz giúp bạn hiểu môn Mạng máy tính qua mô phỏng trực quan: xem gói tin
+        đi qua 4 tầng TCP/IP, tự vẽ sơ đồ tô pô, theo dõi hành trình gói tin từ máy
+        này sang máy khác và ghi nhớ cổng giao thức bằng flashcard.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="visitor-packet-preview.html">Xem mô phỏng mẫu</a>
+        <a class="btn btn-outline" href="login.html">Đăng nhập</a>
+      </div>
+    </section>
+
+    <h2>Khám phá NetWiz</h2>
+    <div class="card-grid">
+      <a class="card" href="student-topology-editor.html">
+        <div class="card-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="9" r="5" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="37" r="5" stroke="currentColor" stroke-width="2.5"/><circle cx="39" cy="37" r="5" stroke="currentColor" stroke-width="2.5"/><path d="M24 14 L11 33 M24 14 L37 33 M14 37 L34 37" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <h3>Vẽ sơ đồ tô pô</h3>
+        <p>Thêm PC, Switch, Router, Hub lên khung vẽ, kéo thả và nối dây để dựng mạng của riêng bạn.</p>
+      </a>
+
+      <a class="card" href="student-packet-sim.html">
+        <div class="card-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="4" y="16" width="14" height="14" rx="3" stroke="currentColor" stroke-width="2.5"/><rect x="30" y="16" width="14" height="14" rx="3" stroke="currentColor" stroke-width="2.5"/><path d="M18 23 L30 23 M26 18 L31 23 L26 28" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <h3>Mô phỏng luồng gói tin</h3>
+        <p>Theo dõi gói tin từ Máy A qua Switch, Router tới Máy B: đóng gói, ARP, định tuyến, tháo gói.</p>
+      </a>
+
+      <a class="card" href="student-protocol-flashcards.html">
+        <div class="card-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="26" height="30" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M15 6 L37 6 A4 4 0 0 1 41 10 L41 32" stroke="currentColor" stroke-width="2.5"/><path d="M14 22 L26 22 M14 29 L22 29" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <h3>Flashcard giao thức</h3>
+        <p>Lật thẻ ghi nhớ số cổng HTTP, HTTPS, DNS, SSH… và đánh dấu những thẻ bạn đã thuộc.</p>
+      </a>
+
+      <a class="card" href="visitor-topic-feedback.html">
+        <div class="card-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none"><path d="M8 10 h32 v22 H22 l-9 8 v-8 H8 z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 18 h18 M15 25 h12" stroke="currentColor" stroke-width="2.5"/></svg>
+        </div>
+        <h3>Góp ý chủ đề</h3>
+        <p>Bạn muốn NetWiz bổ sung bài học nào? Gửi chủ đề bạn quan tâm để nhóm ưu tiên phát triển.</p>
+      </a>
+    </div>
+
+    <h2>Bạn sẽ học được gì?</h2>
+    <div class="card-grid">
+      <article class="card">
+        <h3>Mô hình TCP/IP &amp; OSI</h3>
+        <p>Hiểu vai trò từng tầng và cách dữ liệu được đóng gói, tháo gói khi truyền qua mạng.</p>
+      </article>
+      <article class="card">
+        <h3>Thiết bị &amp; tô pô mạng</h3>
+        <p>Phân biệt PC, Hub, Switch, Router và cách chúng kết nối thành một mạng hoàn chỉnh.</p>
+      </article>
+      <article class="card">
+        <h3>Địa chỉ IP &amp; định tuyến</h3>
+        <p>Nắm cách ARP tìm địa chỉ MAC và Router chọn đường đưa gói tin tới mạng đích.</p>
+      </article>
+      <article class="card">
+        <h3>Giao thức &amp; cổng dịch vụ</h3>
+        <p>Thuộc lòng các cổng phổ biến: HTTP 80, HTTPS 443, DNS 53, SSH 22 và nhiều hơn nữa.</p>
+      </article>
+    </div>
+
+    <section class="card">
+      <h2 style="margin-top:0">Dành cho sinh viên &amp; giảng viên</h2>
+      <p class="muted">
+        Đăng nhập để vào khu vực học tập: sinh viên làm bài tập, xem tiến độ; giảng viên
+        quản lý lớp, tạo bài tập và chấm điểm. Chưa có tài khoản? Hãy xem trước
+        <a href="visitor-packet-preview.html">mô phỏng mẫu 4 tầng TCP/IP</a> dành cho khách.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="login.html">Đăng nhập NetWiz</a>
+        <a class="btn btn-outline" href="visitor-topic-feedback.html">Góp ý chủ đề học</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+</body>
+</html>
