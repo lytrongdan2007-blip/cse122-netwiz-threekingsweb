@@ -3458,7 +3458,7 @@ function init(){
   $('#role-switch').onchange=e=>loginAsRole(e.target.value);
   $('#hamburger').onclick=()=>{$('#sidebar').classList.toggle('open');$('#sidebar-overlay').classList.toggle('show')};
   $('#sidebar-overlay').onclick=closeSidebarMobile;
-  window.addEventListener('hashchange',render);
+  window.addEventListener('hashchange',()=>{closeSidebarMobile();render()});
   render();
 }
 let _lastRejMsg='',_lastRejAt=0;
