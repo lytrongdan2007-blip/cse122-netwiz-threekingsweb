@@ -323,3 +323,18 @@
     scroll-behavior: auto;
   }
 }
+
+/* Final responsive audit 28/12: prevent frame breakage and text overflow */
+html,body{overflow-x:hidden}
+#view,.card,.grid-2,.grid-3,.grid-4,.sim-layout,.sim-controls{min-width:0}
+.card,.page-head,.topbar-title{overflow-wrap:break-word}
+img,svg,canvas,video{max-width:100%}
+@media (max-width:640px){
+  .topbar{padding:0 10px}
+  .topbar-search{display:none}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)}
+  .sim-controls{flex-wrap:wrap}
+  .sim-controls .btn{flex:1 1 30%}
+  table{min-width:520px}
+  .table-wrap{overflow-x:auto}
+}
