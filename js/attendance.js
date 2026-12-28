@@ -169,8 +169,7 @@ AT.checkIn=async function(sessionId,rawCode){
   if(code!==a.code)fail('Mã điểm danh không đúng.');
   if(db.attendanceRecords.some(r=>r.sessionId===sessionId&&r.userId===s.id))fail('Bạn đã điểm danh buổi này rồi.');
   const now=Date.now();
-  const lateStart=a.openedAt+(a.lateAfterMin||0)*60000;
-  const status=lateStart&&now>lateStart?'late':'present';
+  const status=now>a.date+a.lateAfterMin*60000?'late':'present';
   db.attendanceRecords.push({id:uid(),sessionId,classId:a.classId,userId:s.id,status,checkedAt:now,method:'code',note:'',updatedBy:'',updatedAt:0});
   mockApi._save(db);return {status,session:atStrip(a)};
 };

@@ -58,7 +58,18 @@ async function nwSimBind3D(){
   const speed=$('#sim-speed');if(speed){speed.value='1';$('#sim-speed-lbl').textContent='1.0×'}
   try{await V3.load()}catch(e){nwSimMode='2d';toast(e.message,'error');render();return}
   const host=$('#sim3d-view');if(!host)return;
-  const stage=V3.Stage(host,{label:'Mô hình 3D mô phỏng đường đi của gói tin qua PC, Switch, Router và Server.',ground:8.5,groundY:-.78,camera:{pos:[0,8.5,15.5],target:[0,.1,0]},maxD:25,minD:5});
+  let stage;
+  try{
+    // Khung hẹp (thu phóng trình duyệt lớn / màn hình nhỏ) → lùi camera để không cắt thiết bị hai đầu.
+    const aspect=(host.clientWidth||800)/(host.clientHeight||460),fit=Math.max(1,Math.min(2.2,1.6/aspect));
+    stage=V3.Stage(host,{label:'Mô hình 3D mô phỏng đường đi của gói tin qua PC, Switch, Router và Server.',ground:8.5,groundY:-.78,camera:{pos:[0,6.2*fit,11.2*fit],target:[0,.3,0]},maxD:28,minD:5});
+  }catch(err){
+    console.warn('NetWiz packet 3D initialization failed:',err);
+    nwSimMode='2d';
+    toast('Không thể khởi tạo khung 3D ('+(err&&err.message||'lỗi không xác định')+'). Đã chuyển sang sơ đồ 2D; bấm "3D tương tác" để thử lại.','warning');
+    render();
+    return;
+  }
   const THREE=stage.THREE;
   const nodeObjects={},positions={};
   const linkObjects=[];

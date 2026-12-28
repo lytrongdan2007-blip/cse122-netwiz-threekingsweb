@@ -1,0 +1,215 @@
+/* NetWiz — công cụ xem (toàn màn hình/zoom/PNG) cho Mô hình 3D + Mô phỏng.
+   Giữ giao diện trắng sáng hiện tại; không thêm transform/filter/contain
+   lên tổ tiên canvas WebGL (bài học fix 3D cũ). */
+.nw-vt-bar{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.v3-tools .nw-vt-bar,.v3-controls .nw-vt-bar,.sim-controls .nw-vt-bar{margin-left:auto}
+.nw-vt-btn{white-space:nowrap}
+.nw-vt-topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  padding:8px 12px;background:#FFFFFF;border-bottom:1px solid var(--border)}
+.nw-vt-hint{font-size:11.5px;font-weight:700;color:#5B6B8C}
+[data-theme="dark"] .nw-vt-topbar{background:var(--surface)}
+[data-theme="dark"] .nw-vt-hint{color:var(--muted)}
+.nw-vt-btn[data-nwvt="full"]{font-weight:800}
+body.nw-vt-lock{overflow:hidden}
+
+/* Toàn màn hình thật và phương án mở rộng trong trang dùng chung bố cục */
+.nw-vt-target:fullscreen,.nw-vt-target.nw-vt-expanded{
+  background:#F7F9FC;color:#14213D;padding:16px;overflow:auto;
+  width:100%;height:100%;border-radius:0}
+.nw-vt-target.nw-vt-expanded{position:fixed;inset:0;z-index:999}
+[data-theme="dark"] .nw-vt-target:fullscreen,
+[data-theme="dark"] .nw-vt-target.nw-vt-expanded{background:var(--bg);color:var(--text)}
+
+/* Khung 3D ăn hết chiều cao còn lại; ResizeObserver của V3.Stage sẽ
+   resize renderer + camera aspect + lớp nhãn CSS2D theo kích thước mới.
+   !important để thắng height inline của tab Luồng dữ liệu và #view.has-sim3d. */
+.nw-vt-target:fullscreen .v3-view,
+.nw-vt-target.nw-vt-expanded .v3-view{height:calc(100vh - 230px)!important;min-height:380px}
+.nw-vt-target:fullscreen .sim3d-stage,
+.nw-vt-target.nw-vt-expanded .sim3d-stage{height:calc(100vh - 300px)!important;min-height:360px}
+.nw-vt-target:fullscreen #sim-svg,
+.nw-vt-target.nw-vt-expanded #sim-svg{height:calc(100vh - 180px);width:100%}
+.nw-vt-target:fullscreen .osi3d-wrap,
+.nw-vt-target.nw-vt-expanded .osi3d-wrap{min-height:calc(100vh - 230px)}
+.nw-vt-target:fullscreen .enc-stage,
+.nw-vt-target.nw-vt-expanded .enc-stage{min-height:calc(100vh - 340px)}
+.nw-vt-target:fullscreen .v3-side,
+.nw-vt-target.nw-vt-expanded .v3-side{max-height:calc(100vh - 230px);overflow:auto}
+
+@media(max-width:680px){
+  .nw-vt-bar{margin-left:0}
+  .nw-vt-target:fullscreen,.nw-vt-target.nw-vt-expanded{padding:10px}
+  .nw-vt-target:fullscreen .v3-view,.nw-vt-target.nw-vt-expanded .v3-view{height:calc(100vh - 260px)!important;min-height:300px}
+  .nw-vt-target:fullscreen .sim3d-stage,.nw-vt-target.nw-vt-expanded .sim3d-stage{height:calc(100vh - 340px)!important;min-height:280px}
+}
+
+/* ================= CHẾ ĐỘ TRÌNH CHIẾU (máy chiếu lớp học) =================
+   Cùng cơ chế toàn màn hình ở trên + class .nw-presenting: ẩn phần thừa,
+   sân khấu ăn phần lớn màn hình, chữ/nút lớn rõ rệt (~1,4-1,7x), tương
+   phản cao trên nền trắng sáng. Không transform/filter/contain lên tổ tiên
+   canvas WebGL. Bố cục flex cột + sân khấu flex:1 nên 16:9 lẫn 4:3 đều
+   không tràn, thanh điều khiển luôn với tới được. */
+.nw-vt-present{background:#FCA311;color:#14213D;font-weight:800;border:1px solid #DE8F00}
+.nw-vt-present:hover{background:#FFB42E;color:#14213D}
+.nw3-scene-actions button.nw-vt-present{background:#FCA311;color:#14213D;border-color:#DE8F00;font-weight:800}
+.nw3-scene-actions button.nw-vt-present:hover{background:#FFB42E;color:#14213D}
+
+/* Gợi ý phím: chỉ hiện khi trình chiếu, nổi rõ lúc mới vào rồi mờ thành
+   một dòng nhỏ cố định ở cuối thẻ (không che sân khấu/điều khiển). */
+.nw-vt-keys{display:none}
+.nw-presenting .nw-vt-keys{display:block;order:99;flex:none;text-align:center;
+  font-size:17px;font-weight:700;line-height:1.4;color:#FFFFFF;background:#14213D;
+  border-radius:12px;padding:9px 16px;transition:opacity .5s,background .5s,color .5s,font-size .5s}
+.nw-presenting .nw-vt-keys.nw-vt-keys-dim{font-size:13.5px;font-weight:600;
+  color:#5B6B8C;background:transparent;opacity:.85;padding:2px 10px}
+[data-theme="dark"] .nw-presenting .nw-vt-keys.nw-vt-keys-dim{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){
+  .nw-presenting .nw-vt-keys{transition:none}
+}
+
+.nw-vt-target.nw-presenting{display:flex;flex-direction:column;overflow:hidden;gap:10px;font-size:18px}
+/* Phần thừa khi chiếu lên bảng: mô tả dài, dòng gợi ý nhỏ, nút tải PNG,
+   la bàn trang trí. KHÔNG ẩn điều khiển, giải thích bước hay panel thông tin. */
+.nw-presenting .v3-hint,.nw-presenting .alert,.nw-presenting .nw-vt-hint,
+.nw-presenting [data-nwvt="png"],.nw-presenting .nw3-scene-compass{display:none!important}
+
+/* Sân khấu ăn hết chiều cao còn lại (ResizeObserver của V3.Stage resize
+   renderer + aspect + nhãn CSS2D theo khung mới). */
+.nw-vt-target.nw-presenting .v3-layout{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr) 360px}
+.nw-vt-target.nw-presenting .v3-layout .v3-view{height:100%!important;min-height:0}
+.nw-vt-target.nw-presenting > .v3-view{flex:1 1 auto;height:auto!important;min-height:180px}
+.nw-vt-target.nw-presenting .v3-side{max-height:100%;overflow:auto}
+.nw-vt-target.nw-presenting .osi3d-wrap{min-height:0;height:100%}
+.nw-vt-target.nw-presenting .enc-stage{flex:1 1 auto;min-height:0;overflow:auto}
+.nw-vt-target.nw-presenting .sim3d-stage{flex:1 1 auto;height:auto!important;min-height:180px}
+.nw-vt-target.nw-presenting #sim-svg{flex:1 1 auto;height:auto;min-height:180px;width:100%}
+.nw-vt-target.nw-presenting .nw-ls-stage{flex:1 1 auto;min-height:0}
+.nw-vt-target.nw-presenting .nw-ls-stage svg{width:100%;height:100%}
+#lab3d-scene-shell.nw-presenting{padding:0;height:100%}
+#lab3d-scene-shell.nw-presenting .nw-vt-keys{position:absolute;z-index:6;left:50%;
+  transform:translateX(-50%);bottom:12px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lab3d-scene-shell.nw-presenting .nw-vt-keys.nw-vt-keys-dim{background:rgba(255,255,255,.88)}
+
+/* Nút bấm lớn, cao dễ chạm, nhìn rõ từ cuối lớp */
+.nw-presenting .btn,.nw-presenting .chip{font-size:18px;padding:12px 18px;min-height:52px}
+.nw-presenting .chip{border-radius:99px}
+.nw-presenting .v3-part{font-size:17.5px;padding:11px 14px;min-height:48px}
+.nw-presenting .enc-dot{width:44px;height:44px;font-size:16px}
+.nw-presenting .nw-vt-present{font-size:18px}
+.nw-presenting select{font-size:17px;padding:10px 12px;min-height:48px}
+.nw-presenting input[type=range]{width:170px;height:32px}
+.nw-presenting .v3-toolbar,.nw-presenting .v3-controls,.nw-presenting .sim-controls{flex:none;margin:0}
+.nw-presenting .sim-controls{padding:12px 16px;gap:12px}
+.nw-presenting .nw-vt-topbar{flex:none;padding:10px 14px;justify-content:flex-end}
+.nw-presenting .v3-tools,.nw-presenting .nw-vt-bar{gap:9px}
+
+/* Chữ nội dung: tiêu đề bước, giải thích, nhãn thiết bị đều phóng lớn */
+.nw-presenting .sim3d-readout{flex:none;margin:0 14px;padding:16px 20px}
+.nw-presenting .sim3d-step-title{font-size:25px;line-height:1.25;color:#14213D}
+.nw-presenting .sim3d-readout>p{font-size:20px;line-height:1.5;color:#26324D}
+.nw-presenting .sim3d-layer-explode span{font-size:15px;padding:8px 12px}
+.nw-presenting #sim-progress,.nw-presenting .sim-controls .small{font-size:18px;font-weight:700;color:#26324D}
+.nw-presenting .v3-side{font-size:19px;line-height:1.55;padding:20px}
+.nw-presenting .v3-side h3{font-size:27px;line-height:1.25;color:#14213D}
+.nw-presenting .v3-side h4{font-size:15px}
+.nw-presenting .v3-side p{color:#26324D}
+.nw-presenting .v3-tag{font-size:16.5px;padding:5px 11px}
+.nw-presenting .enc-info{flex:none;font-size:21px;line-height:1.55;padding:16px 20px;margin:0;color:#14213D}
+.nw-presenting .enc-steps{flex:none}
+.nw-presenting .osi-stack .osi-layer span{font-size:17px}
+.nw-presenting .osi-stack .osi-layer i{font-size:13.5px}
+.nw-presenting .card-title{font-size:22px}
+/* Thẻ mô phỏng mạng tự dựng (hợp đồng lab-sim) */
+.nw-presenting .nw-ls-title{font-size:28px;line-height:1.25;color:#14213D}
+.nw-presenting .nw-ls-step-text{font-size:22px;line-height:1.55;color:#14213D}
+.nw-presenting .nw-ls-controls{flex:none}
+.nw-presenting .nw-ls-controls button{font-size:18px;padding:12px 18px;min-height:52px}
+/* Lab 3D: thanh trên + nhãn thiết bị lớn theo */
+#lab3d-scene-shell.nw-presenting .nw3-scene-topline{height:68px;padding:0 18px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-host{inset:68px 0 0}
+#lab3d-scene-shell.nw-presenting .nw3-scene-topline b{font-size:20px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-topline span{display:none}
+#lab3d-scene-shell.nw-presenting .nw3-scene-actions{gap:10px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-actions button{font-size:17px;padding:11px 16px;min-height:50px;border-radius:11px}
+#lab3d-scene-shell.nw-presenting .nw3-device-label{padding:5px 11px}
+#lab3d-scene-shell.nw-presenting .nw3-device-label b{font-size:15px}
+#lab3d-scene-shell.nw-presenting .nw3-device-label span{font-size:12px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-legend,
+#lab3d-scene-shell.nw-presenting .nw3-scene-status{font-size:14px;padding:9px 13px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-status{top:80px}
+#lab3d-scene-shell.nw-presenting .nw3-scene-legend{bottom:58px}
+[data-theme="dark"] .nw-presenting .sim3d-step-title,
+[data-theme="dark"] .nw-presenting .v3-side h3,
+[data-theme="dark"] .nw-presenting .enc-info,
+[data-theme="dark"] .nw-presenting .nw-ls-title,
+[data-theme="dark"] .nw-presenting .nw-ls-step-text{color:var(--text)}
+[data-theme="dark"] .nw-presenting .sim3d-readout>p,
+[data-theme="dark"] .nw-presenting .v3-side p,
+[data-theme="dark"] .nw-presenting #sim-progress{color:var(--muted)}
+
+/* Máy chiếu thấp / 4:3 / màn hẹp: thu nhẹ chữ nhưng vẫn lớn hơn thường,
+   panel phụ hẹp lại, sân khấu giữ phần chính và không tràn ngang. */
+@media(max-height:760px){
+  .nw-presenting .btn,.nw-presenting .chip{font-size:17px;padding:9px 14px;min-height:46px}
+  .nw-presenting .sim3d-step-title{font-size:22px}
+  .nw-presenting .sim3d-readout>p{font-size:18px}
+  .nw-presenting .enc-info{font-size:19px;padding:12px 16px}
+  .nw-presenting .nw-ls-step-text{font-size:20px}
+  .nw-presenting .nw-vt-keys{font-size:15.5px;padding:7px 12px}
+}
+@media(max-width:900px){
+  .nw-vt-target.nw-presenting .v3-layout{grid-template-columns:minmax(0,1fr) 260px}
+  .nw-presenting .v3-side{font-size:16.5px;padding:14px}
+  .nw-presenting .v3-side h3{font-size:22px}
+}
+@media(max-width:640px){
+  .nw-vt-target.nw-presenting .v3-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .nw-vt-target.nw-presenting .v3-side{max-height:32vh}
+  .nw-presenting .btn,.nw-presenting .chip{font-size:15.5px;padding:9px 12px;min-height:44px}
+}
+
+/* Thẻ mạng tự dựng THẬT (cấu trúc .nw-ls-main > sân khấu + cột bước):
+   specificity cao hơn rule :fullscreen trong lab-sim.css (nạp sau file này)
+   để trình chiếu lớn hơn toàn màn hình thường và không cuộn cả thẻ. */
+/* Kiểm tra tích hợp thật 1280x720/1024x768: giữ nguyên hàng chọn máy +
+   nhật ký thì cột bước chỉ còn ~250px, giải thích bị cắt và sơ đồ teo nhỏ.
+   Khi chiếu, ưu tiên sơ đồ + giải thích trọn vẹn: ẩn phần chọn máy/nhật ký/
+   chú thích màu (huy hiệu bước đã nói chiều đi-về; thoát trình chiếu để đổi
+   máy), giữ dòng đường đi, điều khiển một hàng. Màn cao >=920px hiện lại đủ. */
+.nw-ls-card.nw-vt-target.nw-presenting{overflow:hidden;padding:14px 20px;gap:8px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-sub,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-pick-hint,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-refresh,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-pickers,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-log-wrap,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-legend{display:none}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-title{font-size:26px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-status{margin-top:0;font-size:15px;
+  line-height:1.45;padding:8px 12px;flex:none}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-main{flex:1 1 auto;min-height:0;margin-top:0;
+  grid-template-columns:minmax(0,1fr) 460px;gap:14px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-side{min-height:0;overflow:auto}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text{padding:16px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text h4{font-size:23px;line-height:1.3}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text p{font-size:19px;line-height:1.55;color:#26324D}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text .nw-ls-meta{font-size:15px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-badge{font-size:14.5px;padding:5px 13px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-log{max-height:none}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-log-item{font-size:16.5px;padding:9px 11px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-log-title{font-size:14px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-progress,
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-speed{font-size:16px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-controls{margin-top:0;padding-top:10px;gap:8px}
+.nw-ls-card.nw-vt-target.nw-presenting .nw-ls-controls button{font-size:17px;
+  padding:10px 14px;min-height:50px}
+[data-theme="dark"] .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text p{color:var(--muted)}
+@media(max-width:1100px){
+  .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-main{grid-template-columns:minmax(0,1fr) 380px}
+  .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-step-text p{font-size:18.5px}
+}
+/* Màn chiếu cao (1080p): đủ chỗ nên hiện lại chọn máy + nhật ký bước. */
+@media(min-height:920px){
+  .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-pickers{display:flex;margin-top:0}
+  .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-log-wrap{display:flex}
+  .nw-ls-card.nw-vt-target.nw-presenting .nw-ls-refresh{display:inline-flex}
+}

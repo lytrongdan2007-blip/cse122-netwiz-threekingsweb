@@ -52,22 +52,6 @@ UI6.student=function(db,s){
   const resCard=UI6.card('Kết quả học tập gần đây',UI6.hbars(sc.slice(0,6).map(x=>({l:x.l,v:x.v,c:col(x.v)})),{max:10,unit:'',label:'Điểm gần đây'})+(sc.length?`<p class="small muted ch-note">Thang điểm 10. Hiển thị ${Math.min(6,sc.length)}/${sc.length} kết quả mới nhất.</p>`:'<p class="small muted ch-note">Làm bài tập, quiz hoặc bài kiểm tra để xem điểm tại đây.</p>'),'Điểm đã được chấm');
   return UI6.section('Phân tích học tập của bạn',[lessonCard,statusCard,resCard]);
 };
-UI6.teacher=function(db,s){
-  const cls=(db.classes||[]).filter(c=>c.teacherId===s.id);
-  if(!cls.length)return UI6.section('Phân tích lớp học',[UI6.card('Chưa có lớp học',`<div class="ch-empty">${icon('users')}<span>Bạn chưa phụ trách lớp nào. Tạo lớp trong mục “Lớp của tôi”.</span></div>`)]);
-  const reps=cls.map(c=>({c,rows:classReport(db,c.id)}));
-  const all=reps.flatMap(r=>r.rows);
-  const attRows=reps.map(r=>{const v=r.rows.map(x=>x.att.rate).filter(x=>x!=null);return {l:r.c.name,v:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null,c:null}});
-  attRows.forEach(r=>{r.c=r.v==null?null:r.v<AT_LOW_RATE?U6C.red:U6C.green});
-  const lowAtt=all.filter(x=>x.att.rate!=null&&x.att.rate<AT_LOW_RATE).length;
-  const attCard=UI6.card('Chuyên cần theo lớp',UI6.hbars(attRows,{label:'Tỉ lệ chuyên cần trung bình mỗi lớp'})+`<p class="small muted ch-note">${all.length?`${lowAtt} sinh viên dưới ngưỡng ${AT_LOW_RATE}%.`:'Chưa có sinh viên trong các lớp.'} Chỉ tính các buổi đã đóng.</p>`,'Từ dữ liệu điểm danh');
-  let sub=0,tot=0;all.forEach(x=>{sub+=x.submitted;tot+=x.assigns});
-  const subCard=UI6.card('Tình hình nộp bài',UI6.donut([{l:'Đã nộp',v:sub,c:U6C.green},{l:'Chưa nộp',v:Math.max(0,tot-sub),c:U6C.amber}],{center:tot?Math.round(sub/tot*100)+'%':'—',sub:'đã nộp',label:'Tỉ lệ nộp bài tập'})+UI6.hbars(reps.map(r=>{const a=r.rows.reduce((x,y)=>x+y.assigns,0),b=r.rows.reduce((x,y)=>x+y.submitted,0);return {l:r.c.name,v:a?Math.round(b/a*100):null}}),{label:'Tỉ lệ nộp bài theo lớp'}),'Số bài nộp / số bài được giao');
-  const dist=[0,0,0,0,0],lab=['0–2','2–4','4–6','6–8','8–10'];let n=0;
-  all.forEach(x=>{const v=[x.asAvg,x.exAvg].filter(y=>y!=null);if(!v.length)return;n++;const m=v.reduce((a,b)=>a+b,0)/v.length;dist[Math.min(4,Math.floor(m/2))]++});
-  const scoreCard=UI6.card('Phân bố điểm trung bình',UI6.vbars(dist.map((v,i)=>({l:lab[i],v,c:i<2?U6C.red:i<3?U6C.amber:U6C.green})),{label:'Số sinh viên theo khoảng điểm',h:100})+`<p class="small muted ch-note">${n?`Trung bình của điểm bài tập và kiểm tra, ${n} sinh viên có điểm.`:'Chưa có điểm đã chấm.'}</p>`,'Bài tập + kiểm tra');
-  return UI6.section('Phân tích lớp học',[attCard,subCard,scoreCard]);
-};
 UI6.admin=function(db){
   const us=db.users||[],cnt=r=>us.filter(u=>u.role===r).length;
   const roleCard=UI6.card('Người dùng theo vai trò',UI6.donut([{l:'Sinh viên',v:cnt('student'),c:U6C.blue},{l:'Giảng viên',v:cnt('teacher'),c:U6C.violet},{l:'Admin',v:cnt('admin'),c:U6C.red}],{center:us.length,sub:'tài khoản',label:'Người dùng theo vai trò'})+`<p class="small muted ch-note">${us.filter(u=>u.status!=='active').length} tài khoản không hoạt động.</p>`,'Toàn hệ thống');
@@ -78,13 +62,15 @@ UI6.admin=function(db){
   const act=UI6.card('Hoạt động hệ thống 7 ngày',UI6.vbars(days,{label:'Số thao tác ghi nhận mỗi ngày',h:100})+'<p class="small muted ch-note">Chỉ tính các thao tác được hệ thống ghi nhật ký (lớp, bài tập, điểm danh, thi...).</p>','Nhật ký hoạt động');
   return UI6.section('Phân tích hệ thống',[roleCard,clsCard,act]);
 };
-['dashboard','tdashboard','aoverview'].forEach(name=>{
+/* Dashboard giảng viên không còn thẻ phân tích gộp mọi lớp ở đây:
+   khu thống kê theo từng lớp do js/teacher-stats.js phụ trách. */
+['dashboard','aoverview'].forEach(name=>{
   const base=VIEWS[name];if(!base)return;
   VIEWS[name]=async(p,s)=>{
     const html=await base(p,s);
     try{
       const db=dbRead();
-      const extra=name==='dashboard'?UI6.student(db,s):name==='tdashboard'?UI6.teacher(db,s):UI6.admin(db);
+      const extra=name==='dashboard'?UI6.student(db,s):UI6.admin(db);
       return html+extra;
     }catch(e){console.warn('UI6',e);return html}
   };

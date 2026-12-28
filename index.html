@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NetWiz — Học Mạng Máy Tính</title>
 <meta name="description" content="NetWiz — nền tảng học Mạng máy tính: bài giảng OSI/TCP-IP, subnetting, định tuyến, TCP/UDP, DNS/HTTP; lab tô pô, mô phỏng gói tin, flashcard, quiz và bảng xếp hạng.">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#14213D">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NetWiz — Học Mạng Máy Tính">
 <meta property="og:description" content="Học Mạng máy tính qua bài giảng chi tiết, lab, mô phỏng, flashcard và quiz.">
@@ -14,8 +14,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/student.css">
-<link rel="stylesheet" href="css/responsive.css">
+<!-- Next Generation: brand/khung chung trước, CSS từng module sau (ghi đè có kiểm soát) -->
+<link rel="stylesheet" href="css/nextgen.css">
+<link rel="stylesheet" href="css/lesson-check.css">
+<link rel="stylesheet" href="css/games.css">
+<link rel="stylesheet" href="css/appointments.css">
+<link rel="stylesheet" href="css/analytics.css">
+<link rel="stylesheet" href="css/viewer-tools.css">
+<link rel="stylesheet" href="css/lab-sim.css">
+<link rel="stylesheet" href="css/lab-access.css">
+<link rel="stylesheet" href="css/sim-scenarios.css">
+<link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/teacher-stats.css">
 
 </head>
 <body>
@@ -53,7 +63,6 @@
           <button class="btn btn-primary btn-block" id="lf-submit" type="submit">Đăng nhập <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
         </form>
         <div class="login-extra-actions"><button type="button" class="link-btn" id="lf-register">Chưa có tài khoản? Đăng ký sinh viên</button></div>
-        <div class="login-extra-actions"><a class="link-btn" href="demo-khach/index.html">Xem demo không cần đăng nhập</a></div>
         <div class="demo-hint">💡 <b>Tài khoản demo</b> — mật khẩu chung: <span class="mono">123456</span><br>
           Sinh viên: <span class="mono">an.nv@netwiz.edu.vn</span><br>
           Giảng viên: <span class="mono">dung.pt@netwiz.edu.vn</span><br>
@@ -126,10 +135,25 @@
 <script src="js/viz3d-devices.js" defer></script>
 <script src="js/viz3d-topo.js" defer></script>
 <script src="js/viz3d-learn.js" defer></script>
-<script src="js/exercises.js" defer></script>
-<script src="js/student.js" defer></script>
 <script src="js/lab3d.js" defer></script>
 <script src="js/sim3d.js" defer></script>
 <script src="js/auth3d.js" defer></script>
+<!-- Next Generation: sau TẤT CẢ file cũ (kể cả 3D/auth3d) để ROUTES/VIEWS/NT đã ở
+     trạng thái cuối khi bọc hàm; defer nên vẫn chạy trước DOMContentLoaded/init().
+     auth3d chỉ quan sát #login-screen nên không phụ thuộc thứ tự với nhóm này.
+     Core trước, rồi subnet và các module dùng hợp đồng NG. -->
+<script src="js/nextgen-core.js" defer></script>
+<script src="js/subnet-ng.js" defer></script>
+<script src="js/lesson-check.js" defer></script>
+<script src="js/games.js" defer></script>
+<script src="js/appointments.js" defer></script>
+<script src="js/analytics.js" defer></script>
+<!-- Công cụ xem 3D/mô phỏng: nạp cuối, chỉ quan sát DOM và gắn thêm nút -->
+<script src="js/viewer-tools.js" defer></script>
+<script src="js/lab-sim.js" defer></script>
+<!-- Ba hướng nâng cấp: quyền Lab + xuất/nhập sơ đồ, kịch bản mô phỏng dựng sẵn -->
+<script src="js/lab-access.js" defer></script>
+<script src="js/sim-scenarios.js" defer></script>
+<script src="js/teacher-stats.js" defer></script>
 </body>
 </html>

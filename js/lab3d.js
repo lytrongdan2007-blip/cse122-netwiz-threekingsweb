@@ -147,7 +147,6 @@ function lab3dRenderInspector(d){
   };
 }
 function renderSelection(){
-  if(labState.selected&&labState.devices.some(d=>d.id===labState.selected))lab3dSelected=labState.selected;
   if(lab3dSelected&&!labState.devices.some(d=>d.id===lab3dSelected))lab3dSelected=null;
   lab3dRenderInspector(labState.devices.find(d=>d.id===lab3dSelected)||null);
   if(lab3dNodes)lab3dNodes.forEach((root,id)=>{root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!o.userData.led){o.material.emissiveIntensity=id===lab3dSelected?.48:.10}})});
@@ -253,11 +252,11 @@ function lab3dSetupScene(){
       if(!V3.reduced())lab3dUpdatePacket(dt);
       if(lab3dSelected&&!V3.reduced()&&lab3dNodes.has(lab3dSelected)){const selected=lab3dNodes.get(lab3dSelected);selected.traverse(o=>{if(o.userData.led&&o.material&&o.material.emissive)o.material.emissiveIntensity=.9+Math.sin(t*4)*.55})}
     };
-    lab3dBindSceneEvents(host);
+    lab3dBindSceneEvents();
   });
 }
-function lab3dBindSceneEvents(host){
-  const canvas=lab3dStage.renderer.domElement,THREE=lab3dStage.THREE,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();let drag=null;
+function lab3dBindSceneEvents(){
+  const host=lab3dStage.host,canvas=lab3dStage.renderer.domElement,THREE=lab3dStage.THREE,raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();let drag=null;
   const cast=(e)=>{const r=canvas.getBoundingClientRect();pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,lab3dStage.camera)};const pick=(e)=>{cast(e);const roots=[...lab3dNodes.values()];const hits=raycaster.intersectObjects(roots,true);for(const h of hits){let o=h.object;while(o&&!o.userData.deviceId)o=o.parent;if(o?.userData.deviceId)return o.userData.deviceId}return null};const pickLink=(e)=>{cast(e);const group=lab3dSceneRoot.getObjectByName('connections');if(!group)return -1;const hit=raycaster.intersectObjects(group.children,false).find(h=>Number.isInteger(h.object.userData.linkIndex));return hit?hit.object.userData.linkIndex:-1};
   const worldPoint=e=>{const r=canvas.getBoundingClientRect();pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,lab3dStage.camera);return raycaster.ray.intersectPlane(plane,hitPoint)?hitPoint.clone():null};
   canvas.addEventListener('pointerdown',e=>{
@@ -314,7 +313,7 @@ BINDS.lab = async () => {
   if(lab3dObserver)lab3dObserver.disconnect();
   if(svg){lab3dObserver=new MutationObserver(()=>{clearTimeout(lab3dBuildTimer);lab3dBuildTimer=setTimeout(()=>{lab3dUpdateStats();lab3dDiagnostics();if(lab3dStage)lab3dRenderScene()},90)});lab3dObserver.observe(svg,{childList:true,subtree:true});}
   if(lab3dMode==='3D'){
-    try{await lab3dSetupScene()}catch(err){console.warn('NetWiz 3D Lab fallback:',err);if(lab3dStage){try{lab3dStage.dispose()}catch(e){}lab3dStage=null;lab3dSceneRoot=null;lab3dNodes=new Map()}lab3dSetMode('2D');toast('Thiết bị chưa khởi tạo được 3D. Đã chuyển sang chế độ 2D.','warning')}
+    try{await lab3dSetupScene()}catch(err){console.warn('NetWiz 3D Lab fallback:',err);if(lab3dStage){try{lab3dStage.dispose()}catch(e){}lab3dStage=null;lab3dSceneRoot=null;lab3dNodes=new Map()}lab3dSetMode('2D');toast('Thiết bị chưa khởi tạo được 3D ('+(err&&err.message||'lỗi không xác định')+'). Đã chuyển sang chế độ 2D. Bấm nút 3D để thử lại.','warning')}
   }
 };
 
