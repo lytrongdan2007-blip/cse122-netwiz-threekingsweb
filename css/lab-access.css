@@ -1,0 +1,55 @@
+/* NetWiz — Thẻ "Sơ đồ của tôi" (xuất/nhập sơ đồ Lab, js/lab-access.js).
+   Trắng sáng chủ đạo, chữ navy #14213D, xanh dương/cyan cho điểm nhấn
+   công nghệ, cam #FCA311 chỉ nhấn rất ít (viền trên thẻ). Mọi class
+   tiền tố .nw-la- để không đụng Lab/sim cũ; dùng biến theme sẵn có nên
+   chế độ tối do người dùng tự bật vẫn đọc được, không mảng đen/nâu. */
+
+.nw-la-card{
+  --nw-la-navy:#14213D;--nw-la-blue:#1D5BD8;--nw-la-cyan:#0E9BB8;--nw-la-orange:#FCA311;
+  position:relative;overflow:hidden;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);
+}
+.nw-la-card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:linear-gradient(90deg,var(--nw-la-blue),var(--nw-la-cyan) 70%,var(--nw-la-orange));
+}
+.nw-la-card.is-dragover{border-color:var(--nw-la-cyan);box-shadow:0 0 0 3px rgba(14,155,184,.22)}
+.nw-la-owner{margin:2px 0 6px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.nw-la-counts{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--text)}
+.nw-la-field{margin-bottom:12px}
+.nw-la-field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.nw-la-name{width:100%}
+.nw-la-actions{display:flex;gap:8px;flex-wrap:wrap}
+.nw-la-actions .btn{flex:1 1 110px;justify-content:center}
+.nw-la-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.nw-la-note{margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--faint)}
+.nw-la-status{
+  margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.55;
+  background:#EAF1FF;border:1px solid #C7D8F8;color:var(--nw-la-navy);
+}
+.nw-la-status.is-ok{background:#E7F6EE;border-color:#B7E3C8}
+.nw-la-status.is-warn{background:#FFF6E0;border-color:#F3D29A}
+.nw-la-status.is-error{background:#FDECEC;border-color:#F3B8B8}
+[data-theme="dark"] .nw-la-status{background:#1D2F57;border-color:#31497C;color:var(--text)}
+[data-theme="dark"] .nw-la-status.is-ok{background:#123324;border-color:#1E5B3A}
+[data-theme="dark"] .nw-la-status.is-warn{background:#3A2C12;border-color:#6B531E}
+[data-theme="dark"] .nw-la-status.is-error{background:#3A1717;border-color:#6B2A2A}
+
+/* Modal tóm tắt trước khi nhập (ghi đè sơ đồ của chính người nhập) */
+.nw-la-summary{display:grid;gap:8px;margin:0 0 14px}
+.nw-la-summary>div{
+  display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:baseline;
+  padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);
+}
+.nw-la-summary dt{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+.nw-la-summary dd{margin:0;font-size:14px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.nw-la-warn{
+  margin:0;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.6;
+  background:#FFF6E0;border:1px solid #F3D29A;color:var(--nw-la-navy,#14213D);
+}
+[data-theme="dark"] .nw-la-warn{background:#3A2C12;border-color:#6B531E;color:var(--text)}
+
+@media(max-width:640px){
+  .nw-la-summary>div{grid-template-columns:1fr;gap:2px}
+  .nw-la-actions .btn{flex:1 1 100%}
+}
