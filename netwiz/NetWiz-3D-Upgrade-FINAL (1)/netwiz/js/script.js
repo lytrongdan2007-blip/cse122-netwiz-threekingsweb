@@ -1168,7 +1168,7 @@ function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-th
 /* ================= ROUTER & SHELL ================= */
 const ROUTES={
   dashboard:{roles:['student'],label:'Tổng quan',icon:'home',title:'Dashboard học tập'},
-  lessons:{roles:['student'],label:'Bài học',icon:'book',title:'Bài học lý thuyết'},
+  lessons:{roles:['student'],label:'Bài học',icon:'book',title:'Bài học lý thuyết mạng'},
   lesson:{roles:['student'],hidden:true,title:'Nội dung bài học'},
   lab:{roles:['student'],label:'Lab tô pô mạng',icon:'network',title:'Lab vẽ tô pô mạng'},
   sim:{roles:['student'],label:'Mô phỏng gói tin',icon:'zap',title:'Mô phỏng luồng gói tin'},

@@ -82,10 +82,10 @@ const LC={};
    (15 liên kết mesh, 192.168.10.77/26, ISN 1000/5000, BDP 100 Mbps…)
    lấy từ chính nội dung bài học trong script.js. */
 LC.BANK=[
-{id:'l1',chapter:'Chương 1',title:'Mô hình OSI & TCP/IP',keys:['osi','tcp/ip'],q:[
+{id:'l1',chapter:'Chương 1',title:'Mô hình OSI và TCP/IP',keys:['osi','tcp/ip'],q:[
  ['Full mesh 6 nút cần bao nhiêu liên kết?', ['6','12','15','30'],2,
   'Full mesh có n(n−1)/2 liên kết: 6×5/2 = 15. Số liên kết tăng theo bình phương nên chi phí tăng rất nhanh (10 nút đã là 45).'],
- ['Internet dùng chuyển mạch gói. Hệ quả nào sau đây đúng?',
+ ['Internet dùng chuyển mạch gói. Hệ quả nào sau đây không sai?',
   ['Một kênh riêng được dành sẵn từ đầu đến cuối trước khi truyền',
    'Mỗi gói được định tuyến độc lập, các gói cùng luồng có thể đến sai thứ tự',
    'Mọi gói bắt buộc đi cùng một đường như gói đầu tiên',
