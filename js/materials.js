@@ -165,7 +165,12 @@ document.addEventListener('click',async e=>{
 const _mtInit=initDb;
 initDb=function(){_mtInit();const db=mockApi._db();if(!Array.isArray(db.materials)){db.materials=[];mockApi._save(db)}};
 const _mtSeed=seedData;
-seedData=function(){const d=_mtSeed();d.materials=[];return d};
+seedData=function(){const d=_mtSeed();const now=Date.now();d.materials=[
+{id:'mt1',title:'Giáo trình Mạng máy tính — Tổng quan OSI & TCP/IP',description:'Slide bài 1: mô hình OSI 7 tầng, TCP/IP 4 tầng, đóng gói dữ liệu.',fileName:'bai1-osi-tcpip.pdf',ext:'pdf',size:2457600,classId:'c1',lessonId:null,version:1,downloads:12,createdAt:now-7*864e5,updatedAt:now-7*864e5},
+{id:'mt2',title:'Bài tập tính toán Subnet & VLSM',description:'20 bài tập chia mạng con kèm đáp án chi tiết.',fileName:'bai-tap-subnet-vlsm.pdf',ext:'pdf',size:1228800,classId:'c1',lessonId:null,version:1,downloads:8,createdAt:now-5*864e5,updatedAt:now-5*864e5},
+{id:'mt3',title:'Slide Giao thức TCP/UDP & DNS',description:'So sánh TCP/UDP, quá trình phân giải DNS, HTTP/HTTPS.',fileName:'slide-tcp-udp-dns.pdf',ext:'pdf',size:1843200,classId:'c1',lessonId:null,version:2,downloads:15,createdAt:now-3*864e5,updatedAt:now-864e5},
+{id:'mt4',title:'Hướng dẫn thực hành Lab tô pô',description:'Các bước dựng tô pô, đặt IP, nối dây và ping kiểm tra.',fileName:'huong-dan-lab-topo.pdf',ext:'pdf',size:921600,classId:'c1',lessonId:null,version:1,downloads:6,createdAt:now-2*864e5,updatedAt:now-2*864e5}
+];return d};
 (function(){
   const _list=mockApi.list,_get=mockApi.get,_create=mockApi.create,_update=mockApi.update,_remove=mockApi.remove;
   const scope=(col,arr)=>{
