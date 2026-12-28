@@ -1,0 +1,111 @@
+﻿Mã,Nhóm chức năng,Loại,Trường hợp kiểm thử,Bước thực hiện,Dữ liệu đầu vào,Kết quả mong đợi,Kết quả thực tế,Kết quả,Ghi chú lỗi
+SV-01,Đăng nhập,Sai,Mở thẳng #/dashboard khi chưa đăng nhập,Mở URL #/dashboard,URL #/dashboard,"Hiện trang đăng nhập, không vào trang chính",Hiện form đăng nhập,Đạt,—
+SV-02,Đăng nhập,Biên,Đăng nhập để trống email/mật khẩu,Bấm Đăng nhập khi trống,"email="""", mật khẩu=""""","Bị chặn, báo lỗi từng trường",Vẫn ở đăng nhập,Đạt,—
+SV-03,Đăng nhập,Biên,Chỉ nhập khoảng trắng,Điền dấu cách vào 2 ô rồi đăng nhập,"email=""   "", mật khẩu=""   """,Bị chặn như để trống,Vẫn ở đăng nhập,Đạt,—
+SV-04,Đăng nhập,Sai,Email sai định dạng,Nhập email không có @,khong-phai-email,"Báo email hợp lệ, không đăng nhập",Có báo lỗi email: true,Đạt,—
+SV-05,Đăng nhập,Sai,Sai mật khẩu,Nhập mật khẩu sai,binh.tt@netwiz.edu.vn / saimatkhau,"Báo sai, không đăng nhập",Banner mật khẩu không đúng,Đạt,—
+SV-06,Đăng nhập,Đúng,Hiện/ẩn mật khẩu,Bấm biểu tượng con mắt,mật khẩu đang nhập,Ô mật khẩu chuyển text/password,type=text,Đạt,—
+SV-07,Đăng ký,Biên,Họ tên 1 ký tự,"Đăng ký tên ""A""",name=A,Báo họ tên ít nhất 2 ký tự,Họ tên cần ít nhất 2 ký tự.,Đạt,—
+SV-08,Đăng ký,Sai,Email đăng ký sai định dạng,Đăng ký email không có @,sai-email,Báo email chưa đúng định dạng,Email chưa đúng định dạng.,Đạt,—
+SV-09,Đăng ký,Biên,Mật khẩu 5 ký tự (dưới ngưỡng 6),Đăng ký mật khẩu 5 ký tự,pass=12345,Báo mật khẩu ít nhất 6 ký tự,Mật khẩu cần ít nhất 6 ký tự.,Đạt,—
+SV-10,Đăng ký,Sai,Nhập lại mật khẩu không khớp,Hai mật khẩu khác nhau,123456 / 654321,Báo hai mật khẩu không khớp,Hai mật khẩu không khớp.,Đạt,—
+SV-11,Đăng ký,Sai,Email đã tồn tại,Đăng ký trùng email sinh viên demo,binh.tt@netwiz.edu.vn,Báo email đã được sử dụng,Email này đã được sử dụng.,Đạt,—
+SV-12,Đăng ký,Đúng,Đăng ký tài khoản mới hợp lệ,Điền đủ đúng rồi tạo,kiemthu.sv@test.com,Vào Dashboard sinh viên mới,Hash #/dashboard,Đạt,—
+SV-13,Lớp học,Đúng,Tài khoản mới chưa có lớp hiện form nhập mã,Mở Lớp của tôi,chưa có lớp,Hiện form nhập mã lớp 6 ký tự,Có ô mã lớp,Đạt,—
+SV-14,Lớp học,Biên,Tham gia lớp để trống mã,Bấm tham gia khi trống,"mã=""""","Báo nhập mã, không vào lớp","Toast: Tạo tài khoản thành công. Chào mừng bạn đến NetWiz!
+Mã lớp gồm 6 ký tự",Đạt,—
+SV-15,Lớp học,Sai,Tham gia lớp mã sai,Nhập mã không tồn tại,ZZZZZZ,Báo mã không đúng/không tìm thấy lớp,"Toast: Mã lớp gồm 6 ký tự chữ và số.
+Không tìm thấy lớp với mã này. Hãy kiểm ",Đạt,—
+SV-16,Đăng nhập,Đúng,Đăng xuất tài khoản mới,Bấm Đăng xuất,-,Về trang đăng nhập,Form đăng nhập hiện lại,Đạt,—
+SV-17,Đăng nhập,Đúng,Đăng nhập sinh viên đúng,Email/mật khẩu demo đúng,binh.tt@netwiz.edu.vn / 123456,Vào Dashboard sinh viên,Hash #/dashboard,Đạt,—
+SV-18,Đăng nhập,Biên,Tải lại trang F5,Đăng nhập xong bấm F5,F5,Quay về đăng nhập (phiên chỉ trong bộ nhớ),Hiện form đăng nhập sau F5,Đạt,—
+SV-19,Phân quyền,Sai,Sinh viên mở thẳng trang giảng viên,Vào #/tdashboard,URL #/tdashboard,"Bị chặn, đưa về trang sinh viên",Hash #/dashboard,Đạt,—
+SV-20,Phân quyền,Sai,Sinh viên mở trang quản trị admin,Vào #/ausers,URL #/ausers,Bị chặn,Hash #/dashboard,Đạt,—
+SV-21,Học bài,Đúng,Danh sách bài học,Mở Bài học,-,Hiện thư viện bài học,Có tiêu đề thư viện,Đạt,—
+SV-22,Học bài,Đúng,"Tìm kiếm ""subnet""",Gõ từ khóa,subnet,Lọc còn bài liên quan,Chứa Subnet: true,Đạt,—
+SV-23,Học bài,Biên,Tìm kiếm không có kết quả,Gõ từ khóa không tồn tại,xyz-khong-co-bai-nay,"Hiện trạng thái trống, không lỗi","Trang render, dài 781",Đạt,—
+SV-24,Học bài,Biên,Tìm kiếm ký tự đặc biệt/HTML,Gõ thẻ script vào ô tìm,<script>alert(1)</script>,"Không chạy mã, không crash",Trang vẫn render,Đạt,—
+SV-25,Học bài,Sai,Mở bài 2 khi chưa đạt bài 1,Vào thẳng #/lesson/l2,URL bài 2,"Bài bị khóa, yêu cầu đạt bài trước",Có thông báo khóa,Đạt,—
+SV-26,Học bài,Đúng,Mở bài 1 đọc nội dung,Vào #/lesson/l1,URL bài 1,Hiện nội dung OSI & TCP/IP,Có tiêu đề bài,Đạt,—
+SV-27,Học bài,Đúng,Khu PDF bài giảng cuối bài,Xem cuối bài 1,-,Có thẻ PDF (trống nếu GV chưa tải),Thẻ PDF hiện,Đạt,—
+SV-28,Học bài,Sai,Mở bài học không tồn tại,Vào #/lesson/khong-ton-tai,id sai,"Báo không tìm thấy/khóa, không crash",Trang render dài 67,Đạt,—
+SV-29,Kiểm tra cuối bài,Đúng,Bắt đầu kiểm tra 10 câu,Bấm bắt đầu,-,"10 câu, 4 lựa chọn/câu",Palette 10 câu,Đạt,—
+SV-30,Kiểm tra cuối bài,Biên,Nộp khi còn 1 câu chưa trả lời,Trả lời 9/10 rồi nộp,9/10 câu,Cảnh báo còn câu trống,Modal cảnh báo hiện,Đạt,—
+SV-31,Kiểm tra cuối bài,Sai,Đạt 4/10 dưới ngưỡng 7,Đúng 4 câu rồi nộp,4 đúng/6 sai,"Chấm 4/10 chưa đạt, có giải thích",Kết quả 4/10,Đạt,—
+SV-32,Kiểm tra cuối bài,Sai,Bài 2 vẫn khóa sau khi trượt,Vào bài 2,-,Vẫn bị khóa,Khóa: true,Đạt,—
+SV-33,Kiểm tra cuối bài,Biên,Đạt 6/10 (sát dưới ngưỡng 7),Đúng 6 câu,6 đúng/4 sai,"Chưa đạt, bài 2 vẫn khóa",Kết quả 6/10 chưa đạt,Đạt,—
+SV-34,Kiểm tra cuối bài,Biên,Đạt đúng ngưỡng 7/10,Đúng 7 câu,7 đúng/3 sai,"Đạt, mở khóa bài 2",Kết quả 7/10 đạt,Đạt,—
+SV-35,Kiểm tra cuối bài,Đúng,Bài 2 mở sau khi đạt 7/10,Vào bài 2,-,Đọc được nội dung bài 2,Tiêu đề bài 2 hiện,Đạt,—
+SV-36,Kiểm tra cuối bài,Biên,Bỏ qua (Demo) bài 2 mở bài 3 không ghi điểm,Bấm Bỏ qua (Demo) ở bài 2,skip demo,"Bài 3 mở, không ghi điểm đạt","Bài 3 render, không khóa",Đạt,—
+SV-37,Bài tập tính toán,Đúng,Subnet 192.168.1.10/24,Nhập IP+/24 tính,192.168.1.10/24,Network .0 broadcast .255 254 host,Khớp .0/.255/254,Đạt,—
+SV-38,Bài tập tính toán,Đúng,Subnet 10.0.0.130/26,Nhập IP+/26,10.0.0.130/26,Network .128 broadcast .191 62 host,Khớp .128/.191,Đạt,—
+SV-39,Bài tập tính toán,Biên,Subnet biên /0,0.0.0.0/0,0.0.0.0/0,Tính được không crash/NaN,Render kết quả,Đạt,—
+SV-40,Bài tập tính toán,Biên,Subnet biên /31 point-to-point,10.0.0.0/31,10.0.0.0/31,"Giải thích /31, không host âm/NaN",Không NaN,Đạt,—
+SV-41,Bài tập tính toán,Biên,Subnet biên /32 một host,8.8.8.8/32,8.8.8.8/32,Network=broadcast=8.8.8.8,Khớp 8.8.8.8,Đạt,—
+SV-42,Bài tập tính toán,Biên,IP broadcast 255.255.255.255/24,Nhập IP tối đa,255.255.255.255/24,Tính được không crash,"Render, không NaN",Đạt,—
+SV-43,Bài tập tính toán,Sai,IP sai 999.1.1.1,Nhập IP không hợp lệ,999.1.1.1/24,Báo lỗi rõ,Có báo lỗi,Đạt,—
+SV-44,Bài tập tính toán,Sai,IP thiếu octet 192.168.1,Nhập 3 octet,192.168.1/24,Báo lỗi định dạng,Có báo lỗi,Đạt,—
+SV-45,Bài tập tính toán,Biên,Để trống IP,Xóa IP rồi tính,"IP=""""",Báo thiếu dữ liệu,Có báo lỗi,Đạt,—
+SV-46,Bài tập tính toán,Sai,Prefix /33 vượt biên,Nhập prefix 33,/33,Báo lỗi prefix 0-32,"Có báo lỗi, không NaN",Đạt,—
+SV-47,Bài tập tính toán,Sai,Prefix âm -1,Nhập prefix -1,/-1,Báo lỗi prefix,Có báo lỗi,Đạt,—
+SV-48,Bài tập tính toán,Đúng,Nhập subnet mask đồng bộ prefix,Điền mask rồi Tính toán,mask /26,Prefix tự đồng bộ 26,Prefix=26,Đạt,—
+SV-49,Bài tập tính toán,Sai,Subnet mask bit 1 không liên tục,Mask 255.255.0.255 rồi tính,255.255.0.255,Báo mask không hợp lệ,Có báo lỗi mask,Đạt,—
+SV-50,Bài tập tính toán,Đúng,Nhập nhanh CIDR rồi Enter,Gõ 10.0.0.5/22 Enter,10.0.0.5/22,Tự điền IP/prefix và tính network 10.0.0.0,Network 10.0.0.0: true,Đạt,—
+SV-51,Bài tập tính toán,Sai,Nhập nhanh CIDR sai định dạng,Gõ chữ không có /prefix,sai-dinh-dang,Báo định dạng CIDR,Có báo lỗi CIDR,Đạt,—
+SV-52,Bài tập tính toán,Biên,Xóa trắng máy tính subnet,Bấm Xóa,-,IP/mask/prefix về trống/mặc định,"IP=""""",Đạt,—
+SV-53,Bài tập & nộp bài,Đúng,Trang Bài tập & Quiz,Mở #/quiz,-,Có tab Quiz/Bài tập,Tab hiện đủ,Đạt,—
+SV-54,Quiz tự luyện,Biên,Nộp quiz chưa trả lời câu nào,Bấm Nộp bài khi trống,0/10 câu,"Chấm 0 hoặc cảnh báo, không crash",Trang kết quả/render,Đạt,—
+SV-55,Quiz tự luyện,Đúng,Đếm câu đã trả lời,Chọn đáp án mọi câu,10 câu,Bộ đếm hiện đủ 10/10,Đếm: Đã trả lời 10/10 câu,Đạt,—
+SV-56,Quiz tự luyện,Đúng,Nộp quiz tự luyện có chấm điểm,Trả lời đủ rồi nộp,10 câu,Hiện điểm + đáp án/giải thích,Kết quả render,Đạt,—
+SV-57,Bài tập & nộp bài,Đúng,Danh sách bài tập đúng lớp,Tab Bài tập,lớp K15A,"Hiện bài K15A, không lộ bài K15B","Bài 7 có, Bài 6 không",Đạt,—
+SV-58,Bài tập & nộp bài,Đúng,Mở form nộp bài,Bấm Nộp bài,-,"Hiện form nội dung + tệp (tối đa 3, ≤300KB)",Form hiện,Đạt,—
+SV-59,Bài tập & nộp bài,Biên,Nộp bài trống,Để trống rồi nộp,"nội dung=""""","Bị chặn, không tạo bản nộp",Số bản nộp 5/5,Đạt,—
+SV-60,Bài tập & nộp bài,Biên,Nộp bài dưới 10 ký tự không tệp,Nhập 4 ký tự rồi nộp,"""ngắn""","Bị chặn, yêu cầu ≥10 ký tự hoặc tệp",Số bản nộp vẫn 5,Đạt,—
+SV-61,Bài tập & nộp bài,Sai,Tệp đính kèm vượt 300KB,Đính tệp 400KB rồi nộp,lon.bin 400KB,"Báo vượt giới hạn, không tạo bản nộp","Số bản nộp vẫn 5, toast: ",Đạt,—
+SV-62,Bài tập & nộp bài,Sai,Đính 4 tệp vượt tối đa 3,Đính 4 tệp nhỏ rồi nộp,4 tệp .txt,"Báo tối đa 3 tệp, không tạo bản nộp",Số bản nộp vẫn 5,Đạt,—
+SV-63,Bài tập & nộp bài,Đúng,Nộp bài có nội dung + tệp hợp lệ,Nhập bài + 1 tệp nhỏ rồi nộp,nội dung + bai-lam.txt,"Tạo bản nộp, báo thành công",Số bản nộp 5 -> 6,Đạt,—
+SV-64,Ôn tập,Đúng,Flashcard hiện thẻ,Mở Flashcard,-,Hiện thẻ + Chưa thuộc/Đã thuộc,46 thẻ,Đạt,—
+SV-65,Ôn tập,Đúng,Đánh dấu đã thuộc chuyển thẻ,Bấm Đã thuộc,-,"Chuyển thẻ, lưu trạng thái",Trang hoạt động,Đạt,—
+SV-66,Ôn tập,Đúng,Lật flashcard xem đáp án,Bấm vào thẻ,-,Thẻ lật hiện mặt đáp án,Class flipped: true,Đạt,—
+SV-67,Ôn tập,Đúng,Đánh dấu chưa thuộc,Bấm Chưa thuộc,-,"Thẻ quay lại hàng ôn, không lỗi",Trang hoạt động,Đạt,—
+SV-68,Trò chơi,Đúng,Trang trò chơi 5 trò,Mở Trò chơi kiến thức,-,Hiện 5 trò + xếp hạng từng trò,Danh sách trò hiện,Đạt,—
+SV-69,Trò chơi,Đúng,Vào chơi một trò kiến thức,Bấm chơi trò đầu tiên,picture,Hiện màn chơi/câu hỏi,Màn chơi render,Đạt,—
+SV-70,Trò chơi,Đúng,Bảng xếp hạng tổng hợp,Mở #/games/tong-hop,-,Hiện bảng xếp hạng,Trang render,Đạt,—
+SV-71,Trò chơi,Đúng,Trang huy hiệu,Mở Huy hiệu,-,Hiện huy hiệu + điều kiện,Trang render dài 1284,Đạt,—
+SV-72,Trò chơi,Sai,Mở trò chơi không tồn tại,Vào #/games/khong-ton-tai,id sai,"Không crash, báo/quay danh sách",Trang render,Đạt,—
+SV-73,Tiến độ,Đúng,Hành trình học tập,Mở Hành trình,-,Hiện tiến độ cá nhân thật,Trang render,Đạt,—
+SV-74,Tiến độ,Đúng,Thành tích & Thống kê,Mở Thành tích,-,Hiện XP/huy hiệu/thứ hạng,Trang render,Đạt,—
+SV-75,Lịch & thông báo,Đúng,Lịch học & bảng tin lớp,Mở Lịch,-,Hiện lịch hạn nộp/sự kiện lớp,Trang render,Đạt,—
+SV-76,Lịch & thông báo,Đúng,Thông báo lớp,Mở Thông báo,-,Hiện thông báo hoặc trạng thái trống,Trang render,Đạt,—
+SV-77,Tài nguyên,Đúng,Tài nguyên & hỏi đáp,Mở Tài nguyên,-,Hiện sách/công cụ/FAQ,Trang render,Đạt,—
+SV-78,Hẹn giảng viên,Biên,Gửi hẹn thiếu ngày/chủ đề,Bấm gửi chưa điền,trống,"Báo lỗi, không tạo hẹn",Có báo lỗi,Đạt,—
+SV-79,Hẹn giảng viên,Đúng,Đặt hẹn hợp lệ,Ngày tương lai + chủ đề,+3 ngày 14:00,Tạo yêu cầu chờ duyệt,Số hẹn 0 -> 1,Đạt,—
+SV-80,Hẹn giảng viên,Sai,Đặt hẹn trùng giờ cùng giảng viên,Đặt lại đúng ngày/giờ vừa hẹn,trùng slot,"Báo trùng lịch, không tạo thêm",Số hẹn vẫn 1,Đạt,—
+SV-81,Hẹn giảng viên,Sai,Đặt hẹn ngày quá khứ,Chọn ngày -2 ngày,ngày quá khứ,Báo thời gian đã qua,Số hẹn vẫn 1,Đạt,—
+SV-82,Hẹn giảng viên,Biên,Chủ đề hẹn dưới 5 ký tự,"Chủ đề ""abc""",topic=abc,Báo mô tả ít nhất 5 ký tự,Số hẹn vẫn 1,Đạt,—
+SV-83,Lab & mô phỏng,Đúng,Lab tô pô sinh viên,Mở Lab,-,Hiện sơ đồ + công cụ + Sơ đồ của tôi,Có Lab + xuất/nhập,Đạt,—
+SV-84,Lab & mô phỏng,Sai,Nhập sơ đồ Lab file JSON hỏng,Nhập file không phải JSON,hong.json,"Báo lỗi, giữ nguyên sơ đồ cũ",Có thông báo lỗi: true,Đạt,—
+SV-85,Lab & mô phỏng,Đúng,Mô phỏng gói tin + 4 kịch bản,Mở Mô phỏng,-,Hiện DNS/DHCP/TCP/subnet,Có DNS/DHCP,Đạt,—
+SV-86,Lab & mô phỏng,Đúng,Chạy kịch bản mô phỏng DNS,Chọn tab DNS rồi bấm Phát,DNS,Gói tin chạy + giải thích từng bước,Kịch bản DNS đang chạy,Đạt,—
+SV-87,Lab & mô phỏng,Đúng,Điều khiển từng bước kịch bản,Kiểm tra nút bước tiếp/danh sách bước,-,Có điều khiển bước,Có nút bước: true,Đạt,—
+SV-88,Lab & mô phỏng,Đúng,Mô hình 3D 5 tab,Mở Mô hình 3D,-,Thiết bị/Topology/OSI/đóng gói/luồng,Đủ tab,Đạt,—
+SV-89,Lab & mô phỏng,Đúng,Nút phóng to/thu nhỏ 3D,Kiểm tra thanh công cụ 3D,-,Có nút zoom + toàn màn hình,Zoom: true,Đạt,—
+SV-90,Tài liệu,Đúng,Tài liệu học tập của lớp,Mở Tài liệu (có 1 tài liệu mẫu),1 tài liệu lớp,Hiện tài liệu của lớp,Thấy Slide kiem thu: true,Đạt,—
+SV-91,Tài liệu,Đúng,Tìm tài liệu theo từ khóa,Gõ subnet,subnet,Lọc còn tài liệu khớp,Thấy tài liệu: true,Đạt,—
+SV-92,Tài liệu,Biên,Tìm tài liệu không kết quả,Gõ từ khóa không tồn tại,xyz-khong-co-tai-lieu,Hiện Không có tài liệu khớp bộ lọc,Thông báo trống hiện,Đạt,—
+SV-93,Bài kiểm tra,Đúng,Bài kiểm tra của lớp,Mở Bài kiểm tra,-,Hiện đề được giao/quiz phòng,Trang render,Đạt,—
+SV-94,Bài kiểm tra,Sai,Vào quiz phòng mã sai,Nhập mã ZZZZZZ,ZZZZZZ,Báo không tìm thấy phòng/mã sai,"Toast: Không tìm thấy phòng với mã này, hoặc phòng đã kết thúc.",Đạt,—
+SV-95,Bài kiểm tra,Biên,Vào quiz phòng để trống mã,Để trống mã,"mã=""""",Báo nhập mã,"Toast: Không tìm thấy phòng với mã này, hoặc phòng đã kết thúc.
+Mã phòng gồm 6 ký tự ch",Đạt,—
+SV-96,Điểm danh,Đúng,Trang điểm danh buổi đang mở,Mở Điểm danh khi có buổi mở,buổi mở,Hiện ô nhập mã 6 số,Có ô mã,Đạt,—
+SV-97,Điểm danh,Biên,Mã điểm danh chỉ 2 số,Nhập 12,12,Báo mã gồm 6 chữ số,"Toast: Mã phòng gồm 6 ký tự chữ và số.
+Mã điểm danh gồm 6 chữ số.",Đạt,—
+SV-98,Điểm danh,Sai,Mã điểm danh sai,Nhập 000000,000000,Báo mã không đúng,"Toast: Mã điểm danh gồm 6 chữ số.
+Mã điểm danh không đúng.",Đạt,—
+SV-99,Điểm danh,Đúng,Điểm danh mã đúng,Nhập mã giảng viên cấp,123456,Điểm danh thành công có mặt,"Toast: Mã điểm danh gồm 6 chữ số.
+Mã điểm danh không đúng.
+Điểm danh thành công (đi muộ",Đạt,—
+SV-100,Responsive,Biên,Điện thoại 390px Dashboard,Thu màn hình 390x844,390x844,Không cuộn ngang,Tràn ngang: false,Đạt,—
+SV-101,Responsive,Biên,Điện thoại nhỏ 360px Bài học,Thu màn hình 360x640,360x640,Không cuộn ngang,Tràn ngang: false,Đạt,—
+SV-102,Đăng nhập,Đúng,Đăng xuất cuối luồng,Bấm Đăng xuất,-,Về trang đăng nhập,Form hiện lại,Đạt,—
+SV-103,Console,Đúng,Lỗi console toàn luồng,Chạy toàn bộ ca,-,Không lỗi JS (trừ font mạng),Lỗi: không có,Đạt,—
