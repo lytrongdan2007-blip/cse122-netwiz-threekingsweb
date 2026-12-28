@@ -2081,7 +2081,7 @@ VIEWS.quiz=async(_,s)=>{
         return `<tr><td><b>${esc(title)}</b></td><td><span class="badge ${x.type==='quiz'?'badge-cyan':'badge-violet'}">${x.type==='quiz'?'Quiz':'Bài tập'}</span></td><td>${fmtDateTime(x.createdAt)}</td><td>${x.status==='graded'?'<span class="badge badge-green">Đã chấm</span>':'<span class="badge badge-amber">Chờ chấm</span>'}</td><td>${scoreBadge(x.score)}</td><td class="small text-muted" style="max-width:260px">${esc(x.feedback||'—')}</td></tr>`;
       }).join('')}</tbody></table>`:emptyHtml('Chưa có kết quả nào','Làm quiz hoặc nộp bài tập để thấy điểm tại đây.')}</div></div>`;
   }
-  return `<div class="page-head"><div><h2>Bài tập & Quiz</h2><p>Làm trắc nghiệm, nộp bài tự luận và xem điểm cùng nhận xét của giảng viên.</p></div></div>${tabs}${body}`;
+  return `<div class="page-head"><div><h2>Bài tập & Quiz</h2><p>Làm trắc nghiệm, nộp bài tự luận và xem điểm cùng nhận xét của giảng viên của lớp.</p></div></div>${tabs}${body}`;
 };
 BINDS.quiz=async(_,s)=>{
   $$('.tab[data-tab]').forEach(t=>t.onclick=()=>{quizState.tab=t.dataset.tab;if(t.dataset.tab==='quiz')quizState.result=null;render()});

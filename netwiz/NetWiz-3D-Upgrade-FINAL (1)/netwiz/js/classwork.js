@@ -554,7 +554,7 @@ VIEWS.myclass=async(_,s)=>{
         <div class="dl-item"><div class="grow"><b>Sĩ số</b><span>${roster.length} sinh viên</span></div></div>
       </div>
       <button class="btn btn-ghost btn-sm mt" id="leave-class">${icon('logout')} Rời lớp</button></div>
-    <div class="card"><div class="card-title">${icon('clock')} Bài tập đang mở của lớp</div>
+    <div class="card"><div class="card-title">${icon('clock')} Bài tập đang mở của lớp mình</div>
       ${open.length?`<div class="dl-list">${open.map(a=>{const sub=subs.find(x=>x.userId===s.id&&x.type==='assignment'&&x.refId===a.id);return `<div class="dl-item"><div class="grow"><b>${esc(a.title)}</b><span>Hạn ${fmtDateTime(a.deadline)}</span></div>${sub?'<span class="badge badge-green">Đã nộp</span>':deadlineBadge(a.deadline)}</div>`}).join('')}</div><a class="btn btn-soft btn-sm mt" href="#/quiz" onclick="quizState.tab='assign'">${icon('file')} Đến bài tập</a>`:emptyHtml('Không có bài tập đang mở')}</div></div>
   <div class="grid grid-2">
     <div class="card"><div class="card-title">${icon('users')} Bạn học (${roster.length})</div>
