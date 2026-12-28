@@ -41,7 +41,7 @@ NWAuth3D.decorateHero=function(){
     brand.appendChild(texts);
     hero.insertBefore(brand,hero.firstChild);
     const slogan=document.createElement('div');slogan.className='lg-slogan';
-    slogan.innerHTML='<h2>Kết nối tri thức, trực quan từng gói tin 123</h2>'
+    slogan.innerHTML='<h2>Kết nối tri thức, trực quan từng gói tin </h2>'
       +'<p>Bài giảng OSI/TCP-IP, lab tô pô và mô phỏng mạng trong một nền tảng.</p>';
     hero.appendChild(slogan);
     const hint=document.createElement('div');hint.className='lg-globe-hint';
