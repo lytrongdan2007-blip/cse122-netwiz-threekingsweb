@@ -147,6 +147,7 @@ function lab3dRenderInspector(d){
   };
 }
 function renderSelection(){
+  if(labState.selected&&labState.devices.some(d=>d.id===labState.selected))lab3dSelected=labState.selected;
   if(lab3dSelected&&!labState.devices.some(d=>d.id===lab3dSelected))lab3dSelected=null;
   lab3dRenderInspector(labState.devices.find(d=>d.id===lab3dSelected)||null);
   if(lab3dNodes)lab3dNodes.forEach((root,id)=>{root.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!o.userData.led){o.material.emissiveIntensity=id===lab3dSelected?.48:.10}})});
