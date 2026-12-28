@@ -163,7 +163,7 @@ document.addEventListener('click',async e=>{
 
 /* ---------------- Dữ liệu, phạm vi, quyền ---------------- */
 const _mtInit=initDb;
-initDb=function(){_mtInit();const db=mockApi._db();if(!Array.isArray(db.materials)){db.materials=[];mockApi._save(db)}};
+initDb=function(){_mtInit();const db=mockApi._db();if(!Array.isArray(db.materials)||!db.materials.length){db.materials=seedData().materials;mockApi._save(db)}};
 const _mtSeed=seedData;
 seedData=function(){const d=_mtSeed();const now=Date.now();d.materials=[
 {id:'mt1',title:'Giáo trình Mạng máy tính — Tổng quan OSI & TCP/IP',description:'Slide bài 1: mô hình OSI 7 tầng, TCP/IP 4 tầng, đóng gói dữ liệu.',fileName:'bai1-osi-tcpip.pdf',ext:'pdf',size:2457600,classId:'c1',lessonId:null,version:1,downloads:12,createdAt:now-7*864e5,updatedAt:now-7*864e5},
