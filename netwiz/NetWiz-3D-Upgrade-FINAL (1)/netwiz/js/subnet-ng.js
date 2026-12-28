@@ -53,7 +53,7 @@ NGSubnet.text=function(r){
 };
 
 VIEWS.subnet=async()=>`
-  <div class="page-head"><div><h2>Máy tính Subnet / CIDR</h2><p>Nhập địa chỉ IP cùng prefix hoặc subnet mask để xem network, broadcast, dải host và giải thích từng bước.</p></div></div>
+  <div class="page-head"><div><h2>Máy tính Subnet / CIDR cho sinh viên</h2><p>Nhập địa chỉ IP cùng prefix hoặc subnet mask để xem network, broadcast, dải host và giải thích từng bước.</p></div></div>
   <div class="subnet-layout">
     <div class="card">
       <div class="card-title">${icon('calc')} Thông số đầu vào</div>
