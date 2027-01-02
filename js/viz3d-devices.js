@@ -38,20 +38,20 @@ V3_DEV.router=()=>{
   // khe tản nhiệt trên nóc
   const vt=V3.part('vents');for(let i=0;i<12;i++)vt.add(V3.box(.05,.015,1.5,M(0x0b0e15,.1,.9),.35+i*.13,.3,-.15));g.add(vt);
   // mặt trước: dải panel tối, đèn LED lớn, nút nguồn/WPS, cổng USB
-  const panel=V3.box(4.0,.34,.04,M(c.graphite,.5,.45),0,0,1.11);body.add(panel);
+  const panel=V3.box(4.0,.36,.05,M(c.graphite,.5,.45),0,0,1.16);body.add(panel);
   const leds=V3.part('leds');
-  [c.green,c.green,c.blue,c.amber,c.green].forEach((col,i)=>{const l=V3.box(.11,.11,.05,V3.led(col),-.55+i*.3,.02,1.14);l.userData.led=1;leds.add(l);
-    leds.add(V3.box(.16,.025,.01,M(c.silver,.3,.6),-.55+i*.3,-.11,1.135))});
-  const pbtn=V3.cyl(.09,.09,.05,V3.led(c.green),18);pbtn.rotation.x=Math.PI/2;pbtn.position.set(1.55,.02,1.14);pbtn.userData.led=1;leds.add(pbtn);
-  const wps=V3.cyl(.07,.07,.05,M(c.silver,.7,.35),18);wps.rotation.x=Math.PI/2;wps.position.set(1.85,.02,1.14);leds.add(wps);
-  leds.add(V3.box(.3,.12,.05,M(0x0b0e15,.2,.8),-1.55,.0,1.13),V3.box(.22,.06,.03,M(c.blue,.5,.4),-1.55,-.01,1.15));
+  [c.green,c.green,c.blue,c.amber,c.green].forEach((col,i)=>{const l=V3.box(.13,.13,.06,V3.led(col),-.55+i*.3,.02,1.2);l.userData.led=1;leds.add(l);
+    leds.add(V3.box(.16,.025,.01,M(c.silver,.3,.6),-.55+i*.3,-.12,1.19))});
+  const pbtn=V3.cyl(.09,.09,.05,V3.led(c.green),18);pbtn.rotation.x=Math.PI/2;pbtn.position.set(1.55,.02,1.2);pbtn.userData.led=1;leds.add(pbtn);
+  const wps=V3.cyl(.07,.07,.05,M(c.silver,.7,.35),18);wps.rotation.x=Math.PI/2;wps.position.set(1.85,.02,1.2);leds.add(wps);
+  leds.add(V3.box(.34,.14,.06,M(0x0b0e15,.2,.8),-1.55,0,1.19),V3.box(.24,.07,.04,M(c.blue,.5,.4),-1.55,-.01,1.22));
   g.add(leds);
   // cổng sau: WAN xanh + 4 LAN vàng, mặt cổng hướng ra sau (-z)
   const wan=V3.part('wan');
   wan.add(V3.box(.42,.26,.08,M(0x0b0e15,.2,.8),1.45,0,-1.12),V3.box(.3,.16,.04,M(c.blue,.6,.3),1.45,-.01,-1.17));
   const wl=V3.box(.05,.04,.02,V3.led(c.green),1.28,.17,-1.15);wl.userData.led=1;wan.add(wl);g.add(wan);
   const lan=V3.part('lan');
-  for(let i=0;i<4;i++){const x=-1.35+i*.52;
+  for(let i=0;i<4;i++){const x=-1.45+i*.58;
     lan.add(V3.box(.42,.26,.08,M(0x0b0e15,.2,.8),x,0,-1.12),V3.box(.3,.16,.04,M(0xf5c542,.5,.4),x,-.01,-1.17));
     const l=V3.box(.05,.04,.02,V3.led(c.green),x-.13,.17,-1.15);l.userData.led=1;lan.add(l)}
   g.add(lan);
@@ -342,8 +342,8 @@ V3.register('devices','Thiết bị mạng',async function(host,ctx){
       for(const g of Object.values(partsMap)){const to=g.userData._to,h=g.userData._home;if(!to)continue;const tx=h.x+to.x,ty=h.y+to.y,tz=h.z+to.z;const k2=1-Math.pow(.0005,dt);g.position.x+=(tx-g.position.x)*k2;g.position.y+=(ty-g.position.y)*k2;g.position.z+=(tz-g.position.z)*k2}
       // Marker ở mặt khuất (ví dụ cổng WAN/LAN phía sau khi đang nhìn mặt trước) mờ đi để không gây hiểu nhầm vị trí.
       const cp=st.camera.position,cl=Math.hypot(cp.x,cp.z)||1,v=new THREE.Vector3();
-      pinsEls.forEach(p=>{p.obj.getWorldPosition(v);const l=Math.hypot(v.x,v.z);const dot=l<.6?1:(v.x*cp.x+v.z*cp.z)/(l*cl);
-        const back=dot<-.12;p.el.style.opacity=back?.18:1;p.el.style.pointerEvents=back?'none':'auto'});
+      pinsEls.forEach(p=>{p.obj.getWorldPosition(v);const l=Math.hypot(v.x,v.z);const dot=l<.6||Math.abs(v.z)<.8?1:(v.x*cp.x+v.z*cp.z)/(l*cl);
+        const back=dot<.05;p.el.style.opacity=back?.18:1;p.el.style.pointerEvents=back?'none':'auto'});
       if(cur.group.userData.anim&&!V3.reduced())cur.group.userData.anim(t);
     };
     exploded=false;$('#v3d-exp').textContent='Chế độ: tổng quan';$('#v3d-exp').setAttribute('aria-pressed','false');

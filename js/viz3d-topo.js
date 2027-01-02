@@ -24,7 +24,7 @@ function v3TopoLayout(k){
     L.push({a,b,bus:true});
     xs.forEach((x,i)=>L.push({a:i,tap:[x,0,0]}));
   }else if(k==='star'){
-    const c=add('switch',[0,0,0],'Switch trung tâm');
+    const c=add('switch',[0,0,0],'Switch');
     ring(6,3.8).forEach((p,i)=>{const t=i===0?'server':i===1?'router':'pc';const n=add(t,p,t==='server'?'Server':t==='router'?'Router':'PC'+(i-1));L.push({a:c,b:n})});
   }else if(k==='ring'){
     const ps=ring(6,3.6);ps.forEach((p,i)=>add(i===0?'router':i===3?'server':'pc',p,i===0?'Router':i===3?'Server':'PC'+(i+1)));
@@ -115,7 +115,8 @@ V3.register('topology','Topology mạng',async function(host,ctx){
     <div class="v3-tools"><button class="btn btn-ghost btn-sm" id="v3t-lbl" aria-pressed="true">Nhãn: bật</button><button class="btn btn-ghost btn-sm" id="v3t-flow" aria-pressed="true">Dòng dữ liệu: bật</button><button class="btn btn-ghost btn-sm" id="v3t-rot" aria-pressed="false">Tự xoay</button><button class="btn btn-ghost btn-sm" id="v3t-reset">Đặt lại góc nhìn</button></div></div>
     <div class="v3-layout"><div class="v3-view" id="v3t-view"></div><aside class="v3-side" id="v3t-info" aria-live="polite"></aside></div>
     <p class="v3-hint small">Kéo để xoay, nhấp vào thiết bị để xem vai trò. Chấm sáng chạy trên cáp là hoạt ảnh minh họa hướng dữ liệu, không phải lưu lượng thực. Xem thêm phần <a href="#/sim">mô phỏng</a> hiện có của NetWiz.</p></div>`;
-  const st=V3.Stage($('#v3t-view'),{label:'Mô hình 3D topology mạng. Kéo để xoay, cuộn để phóng to.',ground:8.5,groundY:-.88,camera:{pos:[0,7.6,11.6],target:[0,-.1,0]},maxD:26,azimuth:1.15,minPolar:.3});
+  const _tv=$('#v3t-view'),_ta=(_tv.clientWidth||800)/(_tv.clientHeight||460);
+  const st=V3.Stage(_tv,{label:'Mô hình 3D topology mạng. Kéo để xoay, cuộn để phóng to.',ground:8.5,groundY:-.88,camera:{pos:[0,_ta<1.1?10.5:7.6,_ta<1.1?15.5:11.6],target:[0,-.1,0]},maxD:30,azimuth:1.15,minPolar:.3});
   const THREE=st.THREE;let cur=null,grp=null,pulses=[],labelsOn=true,flowOn=true,nodeMeshes=[],topoHtml='';
   const info=$('#v3t-info');
   function build(k){
@@ -127,7 +128,7 @@ V3.register('topology','Topology mạng',async function(host,ctx){
     const at=n=>new THREE.Vector3(N[n].pos[0],N[n].pos[1]+YOFF[N[n].type]+(N[n].type==='pc'?.45:.12),N[n].pos[2]);
     const plug=(pt,dir)=>{const b=V3.box(.13,.1,.22,V3.mat(0x1f2937,.4,.5));b.position.copy(pt);b.lookAt(pt.clone().add(dir));grp.add(b)};
     const link=(p,q,mat,rad=.04)=>{
-      const mid=p.clone().add(q).multiplyScalar(.5);mid.y-=Math.min(.4,p.distanceTo(q)*.07);
+      const mid=p.clone().add(q).multiplyScalar(.5);mid.y-=Math.min(.7,p.distanceTo(q)*.16);
       const curve=new THREE.QuadraticBezierCurve3(p,mid,q);
       grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,rad,8),mat));
       plug(p,curve.getTangent(0));plug(q,curve.getTangent(1).negate());

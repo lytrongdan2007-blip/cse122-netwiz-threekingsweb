@@ -129,7 +129,8 @@ V3.register('flow','Luồng dữ liệu',async function(host){
     <div class="v3-view" id="v3f-view" style="height:340px"></div>
     <div class="enc-info" id="v3f-info" aria-live="polite"></div>
     <div class="v3-controls"><button class="btn btn-ghost" id="f-prev">⏮ Trước</button><button class="btn btn-primary" id="f-play">▶ Play</button><button class="btn btn-ghost" id="f-next">Sau ⏭</button><button class="btn btn-ghost" id="f-reset">↺ Reset</button><div class="progress grow" role="progressbar" id="f-prog" aria-valuemin="0" aria-valuemax="100"><span style="width:0%"></span></div><span class="small muted" id="f-cnt"></span></div></div>`;
-  const st=V3.Stage($('#v3f-view'),{label:'Mô phỏng 3D luồng dữ liệu từ máy gửi qua switch và router tới máy nhận.',ground:10,groundY:-.92,camera:{pos:[0,4.6,11.5],target:[0,-.1,0]},maxD:20,minD:6,azimuth:1.05,minPolar:.35});
+  const _fv=$('#v3f-view'),_fa=(_fv.clientWidth||800)/(_fv.clientHeight||340);
+  const st=V3.Stage(_fv,{label:'Mô phỏng 3D luồng dữ liệu từ máy gửi qua switch và router tới máy nhận.',ground:10,groundY:-.92,camera:{pos:[0,_fa<1.4?7.5:4.6,_fa<1.4?17:11.5],target:[0,-.1,0]},maxD:26,minD:6,azimuth:1.05,minPolar:.35});
   const THREE=st.THREE;
   const types=['pc','switch','router','switch','server'],names=['Máy gửi (PC)','Switch A','Router','Switch B','Máy nhận (Server)'];
   const xs=[-8,-4,0,4,8],nodes=[];
@@ -153,7 +154,7 @@ V3.register('flow','Luồng dữ liệu',async function(host){
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCv),transparent:true,depthWrite:false}));
   glow.scale.setScalar(2.4);
   const trail=[0,1,2].map(i=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.4-i*.08,.28-i*.05,.28-i*.05),
-    new THREE.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:.35-i*.1}));pkt.add(t);return t});
+    new THREE.MeshBasicMaterial({color:0xfde047,transparent:true,opacity:.55-i*.15}));pkt.add(t);return t});
   pkt.add(core,shell,glow);pkt.scale.setScalar(1.7);pkt.position.set(xs[0],.75,0);st.scene.add(pkt);
   let prog=0,playing=false;const N=V3_FLOW.length;
   const apply=()=>{
@@ -161,7 +162,7 @@ V3.register('flow','Luồng dữ liệu',async function(host){
     const mv=s.a!==s.b?(f<1||prog>=N?Math.min(1,f):f):0;
     const x=xs[s.a]+(xs[s.b]-xs[s.a])*(s.a!==s.b?mv:0);
     pkt.position.x=x;pkt.position.y=.75+(s.a===s.b?.3+.12*Math.sin(f*6.28):.28*Math.sin(Math.min(1,mv)*Math.PI));
-    trail.forEach((t,i)=>{t.position.set(-(i+1)*.34*(s.b>s.a?1:0),0,0);t.visible=s.a!==s.b});
+    trail.forEach((t,i)=>{t.position.set(-(i+1)*.55*(s.b>s.a?1:0),0,0);t.visible=s.a!==s.b;t.material.color.setHex(s.col)});
     glow.material.opacity=s.a===s.b?.75:1;
     core.material.color.setHex(s.col);core.material.emissive.setHex(s.col);
     shell.scale.setScalar(1+(s.a===s.b?.25:0)*Math.abs(Math.sin(f*3.14)));
