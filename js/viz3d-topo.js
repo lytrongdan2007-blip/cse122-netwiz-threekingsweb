@@ -46,14 +46,67 @@ function v3TopoLayout(k){
   return {N,L};
 }
 function v3TopoNode(type){
-  const g=new THREE.Group(),c=V3.C;
-  if(type==='switch'){g.add(V3.rbox(1.3,.35,.7,.04,V3.mat(c.silver,.7,.35)));for(let i=0;i<6;i++)g.add(V3.box(.1,.07,.03,V3.mat(0x0b0e15),-.5+i*.2,0,.36));[0,2,4].forEach(i=>{const l=V3.box(.03,.03,.02,V3.led(c.green),-.5+i*.2,.1,.36);l.userData.led=1;g.add(l)})}
-  else if(type==='router'){g.add(V3.rbox(1.2,.32,.8,.12,V3.mat(c.white,.15,.35)));const t=V3.box(1.0,.02,.6,V3.mat(c.blue,.4,.3),0,.17,0);g.add(t);[-.45,.45].forEach(x=>g.add(V3.box(.05,.7,.04,V3.mat(c.graphite),x,.5,-.25)));const l=V3.box(.05,.05,.02,V3.led(c.green),.4,.0,.41);l.userData.led=1;g.add(l)}
-  else if(type==='server'){g.add(V3.rbox(.9,1.4,.9,.05,V3.mat(c.graphite,.7,.4)));for(let i=0;i<4;i++){g.add(V3.box(.7,.18,.03,V3.mat(c.silver,.8,.3),0,-.45+i*.3,.46));const l=V3.box(.04,.04,.02,V3.led(c.green),.3,-.45+i*.3,.48);l.userData.led=1;g.add(l)}}
-  else if(type==='term'){g.add(V3.cyl(.16,.16,.4,V3.mat(c.red,.4,.5),16));g.children[0].rotation.z=Math.PI/2}
-  else{const m=V3.part('s',V3.rbox(1.0,.7,.1,.05,V3.mat(c.dark,.4,.4)));m.children[0].rotation.x=Math.PI/2;m.position.set(0,.55,0);const sc=new THREE.Mesh(new THREE.PlaneGeometry(.88,.58),V3.mat(c.blue,.1,.4,{emissive:0x2563eb,emissiveIntensity:.5}));sc.position.set(0,.55,.055);sc.userData.led=1;g.add(m,sc,V3.box(.1,.3,.08,V3.mat(c.silver,.8,.3),0,.15,-.02),V3.cyl(.35,.4,.05,V3.mat(c.silver,.8,.3),20))}
+  const g=new THREE.Group(),c=V3.C,M=(col,m,r,e)=>V3.mat(col,m,r,e);
+  const led=(col,x,y,z,s=.035)=>{const l=V3.box(s,s,.02,V3.led(col),x,y,z);l.userData.led=1;g.add(l);return l};
+  if(type==='switch'){
+    g.add(V3.rbox(1.75,.42,.95,.05,M(c.graphite,.7,.38)));
+    g.add(V3.box(1.62,.34,.04,M(c.dark,.6,.4),0,0,.49));
+    [-1,1].forEach(s=>g.add(V3.box(.14,.42,.05,M(c.silver,.8,.3),s*.95,0,.47)));
+    for(let r=0;r<2;r++)for(let i=0;i<8;i++){const x=-.68+i*.185,y=.085-r*.17;
+      g.add(V3.box(.14,.11,.04,M(0x07090d,.2,.9),x,y,.52),V3.box(.095,.06,.025,M(0xd9a441,.9,.3),x,y-.01,.535));
+      led((i+r)%5===0?c.amber:c.green,x,y+.085,.53,.028)}
+    g.add(V3.box(.16,.11,.04,M(0x07090d,.2,.9),.78,.02,.52),V3.box(.1,.06,.025,M(c.blue,.6,.3),.78,.01,.535));
+    for(let i=0;i<8;i++)g.add(V3.box(.04,.012,.6,M(0x0b0e15,.1,.9),-.6+i*.17,.215,-.08));
+  }
+  else if(type==='router'){
+    g.add(V3.rbox(1.6,.36,.95,.14,M(c.white,.15,.35)));
+    g.add(V3.box(1.38,.025,.74,M(0x1d4ed8,.4,.3),0,.19,0));
+    g.add(V3.box(1.5,.24,.04,M(c.graphite,.5,.45),0,-.02,.49));
+    [c.green,c.green,c.blue,c.amber,c.green].forEach((col,i)=>led(col,-.42+i*.21,.0,.52,.055));
+    const pb=V3.cyl(.05,.05,.04,V3.led(c.green),14);pb.rotation.x=Math.PI/2;pb.position.set(.62,0,.52);pb.userData.led=1;g.add(pb);
+    [-.62,.62].forEach(x=>{const base=V3.cyl(.07,.085,.1,M(c.dark,.5,.4),14);base.position.set(x,.24,-.34);g.add(base);
+      g.add(V3.box(.075,1.05,.045,M(c.graphite,.4,.45),x,.78,-.34));
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(.045,10,10),M(c.graphite,.4,.45));tip.position.set(x,1.31,-.34);g.add(tip)});
+    for(let i=0;i<5;i++)g.add(V3.box(.04,.012,.5,M(0x0b0e15,.1,.9),.25+i*.11,.205,-.05));
+  }
+  else if(type==='server'){
+    g.add(V3.rbox(1.0,1.55,1.05,.05,M(c.graphite,.7,.4)));
+    g.add(V3.box(.88,1.42,.04,M(c.dark,.6,.38),0,0,.54));
+    for(let i=0;i<4;i++){const y=-.52+i*.32;
+      g.add(V3.box(.62,.22,.035,M(c.silver,.85,.3),-.08,y,.57),V3.box(.05,.14,.02,M(c.dark,.4,.5),-.3,y,.59));
+      led(i===3?c.amber:c.green,.34,y+.05,.58,.04)}
+    const pb=V3.cyl(.055,.055,.03,V3.led(c.blue),14);pb.rotation.x=Math.PI/2;pb.position.set(.34,.62,.57);pb.userData.led=1;g.add(pb);
+    g.add(V3.box(.3,.09,.03,M(0x0a2540,.2,.3,{emissive:0x0a3d6b,emissiveIntensity:.8}),-.12,.62,.57));
+    g.add(V3.box(.04,1.3,.8,M(0x2e3850,.6,.45),.52,0,0));
+  }
+  else if(type==='term'){g.add(V3.cyl(.17,.17,.45,M(c.red,.4,.5),16));g.children[0].rotation.z=Math.PI/2;
+    const cap=V3.cyl(.1,.1,.08,M(c.dark,.5,.5),14);cap.rotation.z=Math.PI/2;cap.position.x=.26;g.add(cap)}
+  else{ // PC: màn hình + bàn phím + chuột + tháp máy kính
+    const mon=V3.rbox(1.25,.82,.07,.04,M(c.dark,.4,.4));mon.position.set(-.18,.72,-.1);g.add(mon);
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.68),M(0x1d4ed8,.1,.35,{emissive:0x2563eb,emissiveIntensity:.55}));
+    scr.position.set(-.18,.72,-.055);scr.userData.led=1;g.add(scr);
+    g.add(V3.box(.62,.09,.012,M(c.white,.1,.6),-.38,.94,-.045),V3.box(.8,.05,.012,M(0xbfdbfe,.1,.6),-.3,.76,-.045),V3.box(.66,.05,.012,M(0x93c5fd,.1,.6),-.37,.63,-.045));
+    g.add(V3.box(.1,.42,.07,M(c.silver,.8,.3),-.18,.22,-.14));
+    const foot=V3.cyl(.34,.4,.05,M(c.silver,.8,.3),22);foot.position.set(-.18,.03,-.08);g.add(foot);
+    const kb=V3.rbox(1.05,.05,.34,.03,M(c.chassis,.4,.5));kb.position.set(-.18,.03,.48);g.add(kb);
+    for(let r=0;r<3;r++)for(let i=0;i<9;i++)g.add(V3.box(.085,.018,.07,M(0xe8ecf4,.1,.7),-.62+i*.11,.065,.39+r*.1));
+    const ms=V3.rbox(.17,.06,.27,.07,M(c.chassis,.4,.5));ms.position.set(.52,.03,.48);g.add(ms);
+    g.add(V3.rbox(.52,1.15,.95,.04,M(c.graphite,.6,.4)));
+    g.children[g.children.length-1].position.set(.78,.58,-.12);
+    g.add(V3.box(.03,.95,.78,M(0x9db8ff,.1,.08,{transparent:true,opacity:.3}),1.05,.58,-.12));
+    g.add(V3.box(.02,.5,.5,M(c.pcb,.2,.6),1.02,.62,-.18));
+    led(c.blue,.78,1.05,.37,.05);led(c.green,.62,1.05,.37,.04);
+  }
+  g.userData.nodeType=type;
   return g;
 }
+const V3_NODE_ROLE={
+  pc:['Máy tính (PC)','Thiết bị đầu cuối của người dùng: tạo yêu cầu, đóng gói dữ liệu và gửi khung vào mạng qua card mạng (NIC).'],
+  switch:['Switch','Thiết bị Tầng 2: học địa chỉ MAC và chuyển khung tới đúng cổng đích trong cùng một mạng LAN.'],
+  router:['Router','Thiết bị Tầng 3: nối các mạng khác nhau, đọc địa chỉ IP đích và chọn đường đi (định tuyến).'],
+  server:['Máy chủ (Server)','Cung cấp dịch vụ cho máy khách như Web, DNS, DHCP, Mail; thường chạy liên tục 24/7.'],
+  term:['Terminator (bộ kết cuối)','Hấp thụ tín hiệu ở hai đầu cáp trục Bus để tránh phản xạ tín hiệu gây nhiễu.']
+};
 V3.register('topology','Topology mạng',async function(host,ctx){
   if(!V3.webgl())return v3Fallback2DTopo(host);
   await V3.load();
@@ -61,35 +114,57 @@ V3.register('topology','Topology mạng',async function(host,ctx){
   host.innerHTML=`<div class="card v3-card"><div class="v3-toolbar"><div class="chips" id="v3t-pick">${Object.entries(V3_TOPO).map(([k,t])=>`<button class="chip ${k===key?'active':''}" data-topo="${k}">${t.name}</button>`).join('')}</div>
     <div class="v3-tools"><button class="btn btn-ghost btn-sm" id="v3t-lbl" aria-pressed="true">Nhãn: bật</button><button class="btn btn-ghost btn-sm" id="v3t-flow" aria-pressed="true">Dòng dữ liệu: bật</button><button class="btn btn-ghost btn-sm" id="v3t-rot" aria-pressed="false">Tự xoay</button><button class="btn btn-ghost btn-sm" id="v3t-reset">Đặt lại góc nhìn</button></div></div>
     <div class="v3-layout"><div class="v3-view" id="v3t-view"></div><aside class="v3-side" id="v3t-info" aria-live="polite"></aside></div>
-    <p class="v3-hint small">Hình ảnh minh họa khái niệm. Chấm sáng chạy trên đường nối là hoạt ảnh minh họa hướng dữ liệu, không phải lưu lượng thực. Xem thêm phần <a href="#/sim">mô phỏng</a> hiện có của NetWiz.</p></div>`;
-  const st=V3.Stage($('#v3t-view'),{label:'Mô hình 3D topology mạng. Kéo để xoay, cuộn để phóng to.',ground:8,groundY:-1.3,camera:{pos:[0,10,13],target:[0,0,0]},maxD:30});
-  const THREE=st.THREE;let cur=null,grp=null,pulses=[],labelsOn=true,flowOn=true;
+    <p class="v3-hint small">Kéo để xoay, nhấp vào thiết bị để xem vai trò. Chấm sáng chạy trên cáp là hoạt ảnh minh họa hướng dữ liệu, không phải lưu lượng thực. Xem thêm phần <a href="#/sim">mô phỏng</a> hiện có của NetWiz.</p></div>`;
+  const st=V3.Stage($('#v3t-view'),{label:'Mô hình 3D topology mạng. Kéo để xoay, cuộn để phóng to.',ground:8.5,groundY:-.88,camera:{pos:[0,7.6,11.6],target:[0,-.1,0]},maxD:26,azimuth:1.15,minPolar:.3});
+  const THREE=st.THREE;let cur=null,grp=null,pulses=[],labelsOn=true,flowOn=true,nodeMeshes=[],topoHtml='';
   const info=$('#v3t-info');
   function build(k){
     if(grp){V3.dropLabels(grp);st.scene.remove(grp);grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}});}
     grp=new THREE.Group();st.scene.add(grp);pulses=[];cur=k;
     const {N,L}=v3TopoLayout(k),T=V3_TOPO[k];
     const lm=V3.mat(0x2563eb,.3,.4,{emissive:0x1d4ed8,emissiveIntensity:.35}),bm=V3.mat(0xf59e0b,.3,.4,{emissive:0xb45309,emissiveIntensity:.3});
-    const at=n=>new THREE.Vector3(N[n].pos[0],N[n].pos[1]+(N[n].type==='pc'?.3:.0),N[n].pos[2]);
-    const link=(p,q,mat,rad=.045)=>{const d=q.clone().sub(p),len=d.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,10),mat);m.position.copy(p).add(q).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());grp.add(m);return {p,q}};
+    const YOFF={pc:-.8,server:-.05,switch:-.62,router:-.62,term:-.62};
+    const at=n=>new THREE.Vector3(N[n].pos[0],N[n].pos[1]+YOFF[N[n].type]+(N[n].type==='pc'?.45:.12),N[n].pos[2]);
+    const plug=(pt,dir)=>{const b=V3.box(.13,.1,.22,V3.mat(0x1f2937,.4,.5));b.position.copy(pt);b.lookAt(pt.clone().add(dir));grp.add(b)};
+    const link=(p,q,mat,rad=.04)=>{
+      const mid=p.clone().add(q).multiplyScalar(.5);mid.y-=Math.min(.4,p.distanceTo(q)*.07);
+      const curve=new THREE.QuadraticBezierCurve3(p,mid,q);
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,rad,8),mat));
+      plug(p,curve.getTangent(0));plug(q,curve.getTangent(1).negate());
+      return {curve};
+    };
     const pm=new THREE.MeshBasicMaterial({color:0xfde047});
     L.forEach(l=>{
-      if(l.bus){const a=at(l.a),b=at(l.b);a.y=b.y=-.1;link(a,b,bm,.09);pulses.push({p:a,q:b,t:Math.random(),m:new THREE.Mesh(new THREE.SphereGeometry(.12,10,10),pm)});return}
-      if(l.tap){const p=new THREE.Vector3(...l.tap);p.y=-.1;const q=at(l.a);link(p,q,lm);return}
-      const s=link(at(l.a),at(l.b),lm);pulses.push({p:s.p,q:s.q,t:Math.random(),m:new THREE.Mesh(new THREE.SphereGeometry(.1,10,10),pm)});
+      if(l.bus){const a=at(l.a),b=at(l.b);a.y=b.y=-.5;const s=link(a,b,bm,.085);pulses.push({curve:s.curve,t:Math.random(),m:new THREE.Mesh(new THREE.SphereGeometry(.13,10,10),pm)});return}
+      if(l.tap){const p=new THREE.Vector3(...l.tap);p.y=-.5;link(p,at(l.a),lm);return}
+      const s=link(at(l.a),at(l.b),lm);pulses.push({curve:s.curve,t:Math.random(),m:new THREE.Mesh(new THREE.SphereGeometry(.11,10,10),pm)});
     });
     pulses.forEach(p=>grp.add(p.m));
+    nodeMeshes=[];
+    const scale=k==='hybrid'?1.02:1.3;
     N.forEach(n=>{
-      const m=v3TopoNode(n.type);m.position.set(...n.pos);if(k==='bus'&&n.type!=='term')m.position.y=0;grp.add(m);
-      const el=document.createElement('div');el.className='v3-tag';el.textContent=n.label;const o=new THREE.CSS2DObject(el);o.position.set(0,n.type==='server'?1.1:n.type==='router'?1.1:.95,0);m.add(o);
+      const m=v3TopoNode(n.type);m.scale.setScalar(scale);
+      m.position.set(n.pos[0],n.pos[1]+YOFF[n.type],n.pos[2]);grp.add(m);
+      m.userData.part=n.label;m.userData.nodeLabel=n.label;nodeMeshes.push(m);
+      const el=document.createElement('div');el.className='v3-tag';el.textContent=n.label;const o=new THREE.CSS2DObject(el);
+      o.position.set(0,n.type==='pc'?1.42:n.type==='server'?1.02:n.type==='router'?1.62:.5,0);m.add(o);
     });
     st.setLabels(labelsOn);
-    info.innerHTML=`<h3>${T.name}</h3><p>${esc(T.desc)}</p><h4>Ưu điểm</h4><ul>${T.pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Hạn chế</h4><ul>${T.cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Thường gặp</h4><p>${esc(T.use)}</p><p class="small muted">Số thiết bị: ${N.length} · Số liên kết: ${L.filter(l=>l.b!==undefined||l.bus).length}</p>`;
+    topoHtml=`<h3>${T.name}</h3><p>${esc(T.desc)}</p><h4>Ưu điểm</h4><ul>${T.pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Hạn chế</h4><ul>${T.cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Thường gặp</h4><p>${esc(T.use)}</p><p class="small muted">Số thiết bị: ${N.length} · Số liên kết: ${L.filter(l=>l.b!==undefined||l.bus).length}</p><p class="small muted">Nhấp vào một thiết bị để xem vai trò của nó.</p>`;info.innerHTML=topoHtml;
     st.resetView();
   }
   st.onFrame=(dt,t)=>{
-    pulses.forEach(p=>{p.m.visible=flowOn;if(!flowOn)return;if(!V3.reduced())p.t=(p.t+dt*.35)%1;p.m.position.lerpVectors(p.p,p.q,p.t)});
+    pulses.forEach(p=>{p.m.visible=flowOn;if(!flowOn)return;if(!V3.reduced())p.t=(p.t+dt*.3)%1;p.m.position.copy(p.curve.getPoint(p.t))});
   };
+  st.renderer.domElement.addEventListener('pointerdown',ev=>{st._dx=ev.clientX;st._dy=ev.clientY});
+  st.renderer.domElement.addEventListener('click',ev=>{
+    if(Math.abs(ev.clientX-(st._dx??ev.clientX))>4||Math.abs(ev.clientY-(st._dy??ev.clientY))>4)return;
+    const hit=st.pick(ev,nodeMeshes);if(!hit)return;
+    nodeMeshes.forEach(m=>V3.setEmissive(m,0x3b82f6,m===hit));
+    const role=V3_NODE_ROLE[hit.userData.nodeType]||['Thiết bị',''];
+    info.innerHTML=`<h3>${esc(hit.userData.nodeLabel)}</h3><p><b>${esc(role[0])}.</b> ${esc(role[1])}</p><button class="btn btn-ghost btn-sm" id="v3t-back">← Tổng quan topology</button>`;
+    $('#v3t-back').onclick=()=>{nodeMeshes.forEach(m=>V3.setEmissive(m,0x3b82f6,false));info.innerHTML=topoHtml};
+  });
   build(key);
   $$('#v3t-pick [data-topo]').forEach(b=>b.onclick=()=>{$$('#v3t-pick .chip').forEach(x=>x.classList.toggle('active',x===b));history.replaceState(null,'','#/'+parseHash().name+'/topology.'+b.dataset.topo);build(b.dataset.topo)});
   $('#v3t-lbl').onclick=e=>{labelsOn=!labelsOn;st.setLabels(labelsOn);e.currentTarget.textContent='Nhãn: '+(labelsOn?'bật':'tắt');e.currentTarget.setAttribute('aria-pressed',labelsOn)};

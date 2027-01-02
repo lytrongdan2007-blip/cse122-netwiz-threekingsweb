@@ -53,7 +53,10 @@ function V3Stage(host,opts={}){
   camera.position.set(...home.pos);
   const controls=new THREE.OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=opts.minD||3;controls.maxDistance=opts.maxD||22;
-  controls.maxPolarAngle=Math.PI*0.495;controls.target.set(...home.target);controls.update();
+  controls.enablePan=!!opts.pan;controls.zoomSpeed=1.15;
+  controls.minPolarAngle=opts.minPolar??.18;controls.maxPolarAngle=opts.maxPolar??Math.PI*0.495;
+  if(opts.azimuth){controls.minAzimuthAngle=-opts.azimuth;controls.maxAzimuthAngle=opts.azimuth}
+  controls.target.set(...home.target);controls.update();
   scene.add(new THREE.HemisphereLight(0xffffff,0x8a9bc2,.95));
   const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(5,9,7);scene.add(key);
   const fill=new THREE.DirectionalLight(0x9db8ff,.4);fill.position.set(-7,3,-5);scene.add(fill);

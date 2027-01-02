@@ -129,28 +129,45 @@ V3.register('flow','Luồng dữ liệu',async function(host){
     <div class="v3-view" id="v3f-view" style="height:340px"></div>
     <div class="enc-info" id="v3f-info" aria-live="polite"></div>
     <div class="v3-controls"><button class="btn btn-ghost" id="f-prev">⏮ Trước</button><button class="btn btn-primary" id="f-play">▶ Play</button><button class="btn btn-ghost" id="f-next">Sau ⏭</button><button class="btn btn-ghost" id="f-reset">↺ Reset</button><div class="progress grow" role="progressbar" id="f-prog" aria-valuemin="0" aria-valuemax="100"><span style="width:0%"></span></div><span class="small muted" id="f-cnt"></span></div></div>`;
-  const st=V3.Stage($('#v3f-view'),{label:'Mô phỏng 3D luồng dữ liệu từ máy gửi qua switch và router tới máy nhận.',ground:10,groundY:-.9,camera:{pos:[0,5.5,11],target:[0,0,0]},maxD:24});
+  const st=V3.Stage($('#v3f-view'),{label:'Mô phỏng 3D luồng dữ liệu từ máy gửi qua switch và router tới máy nhận.',ground:10,groundY:-.92,camera:{pos:[0,4.6,11.5],target:[0,-.1,0]},maxD:20,minD:6,azimuth:1.05,minPolar:.35});
   const THREE=st.THREE;
   const types=['pc','switch','router','switch','server'],names=['Máy gửi (PC)','Switch A','Router','Switch B','Máy nhận (Server)'];
   const xs=[-8,-4,0,4,8],nodes=[];
   const lm=V3.mat(0x2563eb,.3,.4,{emissive:0x1d4ed8,emissiveIntensity:.3});
-  types.forEach((t,k)=>{const m=v3TopoNode(t);m.position.set(xs[k],t==='server'?.2:0,0);m.scale.setScalar(1.15);st.scene.add(m);nodes.push(m);
-    const el=document.createElement('div');el.className='v3-tag';el.textContent=names[k];const o=new THREE.CSS2DObject(el);o.position.set(0,1.5,0);m.add(o)});
-  for(let k=0;k<4;k++){const len=xs[k+1]-xs[k]-1.4;const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,len,8),lm);c.rotation.z=Math.PI/2;c.position.set((xs[k]+xs[k+1])/2,0,0);st.scene.add(c)}
-  const pkt=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(.5,.35,.35),V3.mat(0x2563eb,.2,.4,{emissive:0x2563eb,emissiveIntensity:.5}));
-  const shell=new THREE.Mesh(new THREE.BoxGeometry(.7,.5,.5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,wireframe:true}));
-  pkt.add(core,shell);pkt.scale.setScalar(1.8);pkt.position.set(xs[0],1.0,0);st.scene.add(pkt);
+  const YOFF={pc:-.85,server:-.1,switch:-.68,router:-.68};
+  types.forEach((t,k)=>{const m=v3TopoNode(t);m.position.set(xs[k],YOFF[t],0);m.scale.setScalar(1.32);st.scene.add(m);nodes.push(m);
+    m.userData.part=names[k];m.userData.nodeLabel=names[k];
+    const el=document.createElement('div');el.className='v3-tag';el.textContent=names[k];const o=new THREE.CSS2DObject(el);
+    o.position.set(0,t==='pc'?1.42:t==='server'?1.02:t==='router'?1.62:.5,0);m.add(o)});
+  for(let k=0;k<4;k++){
+    const a=new THREE.Vector3(xs[k]+1.0,-.42,0),b=new THREE.Vector3(xs[k+1]-1.0,-.42,0);
+    const mid=a.clone().add(b).multiplyScalar(.5);mid.y-=.34;
+    const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+    st.scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve,20,.045,8),lm));
+    [a,b].forEach(pt=>{const plug=V3.box(.14,.11,.24,V3.mat(0x1f2937,.4,.5));plug.position.copy(pt);plug.rotation.y=Math.PI/2;st.scene.add(plug)});
+  }
+  const pkt=new THREE.Group();const core=new THREE.Mesh(new THREE.BoxGeometry(.5,.35,.35),V3.mat(0x2563eb,.2,.4,{emissive:0x2563eb,emissiveIntensity:1.1}));
+  const shell=new THREE.Mesh(new THREE.BoxGeometry(.72,.52,.52),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,wireframe:true}));
+  const glowCv=document.createElement('canvas');glowCv.width=glowCv.height=128;const gx=glowCv.getContext('2d');
+  const gg=gx.createRadialGradient(64,64,2,64,64,62);gg.addColorStop(0,'rgba(96,165,250,.85)');gg.addColorStop(1,'rgba(96,165,250,0)');gx.fillStyle=gg;gx.fillRect(0,0,128,128);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCv),transparent:true,depthWrite:false}));
+  glow.scale.setScalar(2.4);
+  const trail=[0,1,2].map(i=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.4-i*.08,.28-i*.05,.28-i*.05),
+    new THREE.MeshBasicMaterial({color:0x60a5fa,transparent:true,opacity:.35-i*.1}));pkt.add(t);return t});
+  pkt.add(core,shell,glow);pkt.scale.setScalar(1.7);pkt.position.set(xs[0],.75,0);st.scene.add(pkt);
   let prog=0,playing=false;const N=V3_FLOW.length;
   const apply=()=>{
     const k=Math.min(N-1,Math.floor(prog)),f=Math.min(1,prog-k),s=V3_FLOW[k];
     const mv=s.a!==s.b?(f<1||prog>=N?Math.min(1,f):f):0;
     const x=xs[s.a]+(xs[s.b]-xs[s.a])*(s.a!==s.b?mv:0);
-    pkt.position.x=x;pkt.position.y=1.0+(s.a===s.b?.25+.1*Math.sin(f*6.28):0);
+    pkt.position.x=x;pkt.position.y=.75+(s.a===s.b?.3+.12*Math.sin(f*6.28):.28*Math.sin(Math.min(1,mv)*Math.PI));
+    trail.forEach((t,i)=>{t.position.set(-(i+1)*.34*(s.b>s.a?1:0),0,0);t.visible=s.a!==s.b});
+    glow.material.opacity=s.a===s.b?.75:1;
     core.material.color.setHex(s.col);core.material.emissive.setHex(s.col);
     shell.scale.setScalar(1+(s.a===s.b?.25:0)*Math.abs(Math.sin(f*3.14)));
     $('#v3f-info').innerHTML=`<b>Bước ${k+1}/${N}:</b> ${esc(s.t)}`;
     const pct=Math.round(Math.min(prog,N)/N*100);$('#f-prog span').style.width=pct+'%';$('#f-prog').setAttribute('aria-valuenow',pct);$('#f-cnt').textContent=(k+1)+'/'+N;
-    nodes.forEach((n,j)=>{const act=(j===s.a&&s.a===s.b);n.position.y=(types[j]==='server'?.2:0)+(act?.15:0)});
+    nodes.forEach((n,j)=>{const act=(j===s.a&&s.a===s.b);n.position.y=YOFF[types[j]]+(act?.14:0)});
   };
   const setP=p=>{prog=Math.max(0,Math.min(N-.0001,p));apply()};
   st.onFrame=dt=>{if(!playing)return;prog+=dt*(V3.reduced()?1.4:.55);if(prog>=N-.0001){prog=N-.0001;playing=false;$('#f-play').textContent='▶ Phát lại'}apply()};
@@ -159,6 +176,14 @@ V3.register('flow','Luồng dữ liệu',async function(host){
   $('#f-next').onclick=()=>{stop();setP(Math.floor(prog)+1)};
   $('#f-prev').onclick=()=>{stop();setP(Math.max(0,(prog%1<.05?Math.floor(prog)-1:Math.floor(prog))))};
   $('#f-reset').onclick=()=>{stop();setP(0)};
+  st.renderer.domElement.addEventListener('pointerdown',ev=>{st._dx=ev.clientX;st._dy=ev.clientY});
+  st.renderer.domElement.addEventListener('click',ev=>{
+    if(Math.abs(ev.clientX-(st._dx??ev.clientX))>4||Math.abs(ev.clientY-(st._dy??ev.clientY))>4)return;
+    const hit=st.pick(ev,nodes);if(!hit)return;
+    nodes.forEach(m=>V3.setEmissive(m,0x3b82f6,m===hit));
+    const role=V3_NODE_ROLE[hit.userData.nodeType]||['Thiết bị',''];
+    $('#v3f-info').innerHTML=`<b>${esc(hit.userData.nodeLabel)} — ${esc(role[0])}.</b> ${esc(role[1])} <span class="muted">(bấm Play/Sau để tiếp tục luồng)</span>`;
+  });
   setP(0);
   window._v3flow={get prog(){return prog},get playing(){return playing},setP};
   return ()=>{st.dispose();window._v3flow=null};
